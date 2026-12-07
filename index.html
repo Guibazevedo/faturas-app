@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
-<title>Faturas do cartão</title>
+<title>Controle de gastos</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='12' width='56' height='40' rx='8' fill='%2314213D'/%3E%3Crect x='4' y='22' width='56' height='8' fill='%23E8A33D'/%3E%3Crect x='12' y='39' width='18' height='5' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
-<style>/* Organizador de faturas — mesma família visual dos simuladores (azul-marinho + âmbar), sem a marca RB.
+<style>/* Controle de gastos — mesma família visual dos simuladores (azul-marinho + âmbar), sem a marca RB.
    Toda cor vem de um token; o tema escuro só redefine tokens e acompanha o aparelho. */
 :root {
   --bg: #F4F5F7;
@@ -330,7 +330,7 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
     </span>
     <div class="marca-texto">
       <span class="marca-nome">Organizador</span>
-      <h1>Faturas do cartão</h1>
+      <h1>Controle de gastos</h1>
     </div>
   </div>
   <div class="mes-nav" id="mes-nav" hidden>
@@ -366,8 +366,8 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   </div>
 </div>
 
-<footer class="rodape">Organizador de faturas · v1.1 · 07/12/2026 · Os dados ficam no seu repositório privado do GitHub; nada fica neste computador.</footer>
-<script>/* Núcleo — Organizador de faturas de cartão. Puro (sem DOM).
+<footer class="rodape">Controle de gastos · v1.2 · 07/12/2026 · Os dados ficam no seu repositório privado do GitHub; nada fica neste computador.</footer>
+<script>/* Núcleo — Controle de gastos (faturas de cartão; antes "Organizador de faturas"). Puro (sem DOM).
    UMD: module.exports no Node (testes), window.Nucleo no navegador.
    Convenções: dinheiro em centavos inteiros; datas 'AAAA-MM-DD'; competência (mês do vencimento) 'AAAA-MM'.
    Datas em texto ISO comparam certo como texto ('2026-12-07' < '2026-12-28'), então não há fuso horário envolvido. */
@@ -633,6 +633,9 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   function nomeCartao(c) { return c ? (c.apelido ? c.banco + ' ' + c.apelido : c.banco) : 'Cartão'; }
 
   // ---------- dados (spec §3) ----------
+  // APP é o identificador gravado dentro do arquivo de dados e do cofre.json. Ele NÃO acompanha o nome
+  // da tela ("Controle de gastos" desde a v1.2): se mudasse, normalizar() e Cofre.abrir() passariam a
+  // recusar os arquivos que já estão no GitHub.
   var APP = 'organizador-faturas', VERSAO = 1;
   var LIMITE_VALOR = 100000000; // R$ 1.000.000,00 por compra
   var COLECOES = ['pessoas', 'cartoes', 'ajustesFatura', 'compras'];
@@ -666,7 +669,7 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   // _ignorados e volta para o arquivo exatamente como estava. Campos desconhecidos são mantidos.
   function normalizar(bruto) {
     if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto) || bruto.app !== APP) {
-      return { dados: null, avisos: ['O arquivo encontrado não é do organizador de faturas.'] };
+      return { dados: null, avisos: ['O arquivo encontrado não é do controle de gastos.'] };
     }
     if (typeof bruto.versao === 'number' && bruto.versao > VERSAO) {
       return { dados: null, avisos: ['O arquivo foi gravado por uma versão mais nova do organizador. Abra com a versão mais nova.'] };
@@ -815,7 +818,7 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   }
 
   function mensagemCommit(ops, antes) {
-    if (!ops.length) return 'Atualização do organizador de faturas';
+    if (!ops.length) return 'Atualização do controle de gastos';
     var cartoes = indice(antes.cartoes);
     ops.forEach(function (op) { if (op.col === 'cartoes' && op.t === 'set') cartoes[op.id] = op.rec; });
     var linhas = ops.map(function (op) { return descreverOp(op, antes, cartoes); });
@@ -1041,7 +1044,7 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var APP = 'organizador-faturas';
+  var APP = 'organizador-faturas'; // mesmo identificador do Núcleo: não muda com o nome da tela (v1.2), senão o cofre.json já publicado deixa de abrir
   var ITERACOES = 1000000;
   var SENHA_MINIMA = 12;
 
@@ -1095,7 +1098,7 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
       try { c = JSON.parse(texto); } catch (e) { throw erro('cofre', 'O cofre.json não é um arquivo válido.'); }
       if (!c || c.app !== APP || c.tipo !== 'cofre' || c.v !== 1 || typeof c.it !== 'number' || c.it < 1000 ||
           typeof c.salt !== 'string' || typeof c.iv !== 'string' || typeof c.ct !== 'string') {
-        throw erro('cofre', 'O cofre.json não é do organizador de faturas.');
+        throw erro('cofre', 'O cofre.json não é do controle de gastos.');
       }
       var salt, iv, ct;
       try { salt = deB64(c.salt); iv = deB64(c.iv); ct = deB64(c.ct); } catch (e) { throw erro('cofre', 'O cofre.json está estragado.'); }
@@ -1221,7 +1224,7 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   return { criar: criar, MENSAGENS: MENSAGENS, paraBase64: paraBase64, deBase64: deBase64 };
 });
 
-/* Tela do Organizador de faturas v1.1 (publicado no GitHub Pages).
+/* Tela do Controle de gastos v1.2 (antes "Organizador de faturas"; publicado no GitHub Pages).
    Depende de window.Nucleo, window.Cofre e window.GitHubArquivo.
    Nada fica no computador: nenhum localStorage, sessionStorage, IndexedDB ou cookie. O token vem do
    cofre.json publicado ao lado da página (criptografado com a senha) e vive só na memória da aba.
@@ -1524,7 +1527,7 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
       .then(function (atual) {
         if (atual) { var r = lerTexto(atual.texto); return { dados: r.dados, avisos: r.avisos, sha: atual.sha }; }
         var novo = novoArquivo();
-        return gh.gravar(N.serializar(novo), null, 'Criação do arquivo do organizador de faturas').then(function (g) {
+        return gh.gravar(N.serializar(novo), null, 'Criação do arquivo do controle de gastos').then(function (g) {
           return { dados: novo, avisos: [], sha: g.sha };
         });
       })
@@ -1624,7 +1627,7 @@ dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
     S.gh.ler().then(function (atual) {
       if (atual) { var r = lerTexto(atual.texto); S.base = r.dados; S.sha = atual.sha; mostrarAvisos(r.avisos); return; }
       var novo = novoArquivo();
-      return S.gh.gravar(N.serializar(novo), null, 'Criação do arquivo do organizador de faturas').then(function (g) {
+      return S.gh.gravar(N.serializar(novo), null, 'Criação do arquivo do controle de gastos').then(function (g) {
         S.base = novo; S.sha = g.sha;
         mostrarAvisos(['O arquivo dos dados não existia no repositório e foi criado vazio.']);
       });
