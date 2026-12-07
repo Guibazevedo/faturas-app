@@ -1,0 +1,10 @@
+{
+  "app": "organizador-faturas",
+  "tipo": "cofre",
+  "v": 1,
+  "kdf": "PBKDF2-SHA-256",
+  "it": 1000000,
+  "salt": "nHmsrqwsFATa9hINuoFE9Q==",
+  "iv": "NAPMHHw/JG0FgfVB",
+  "ct": "rblOyauT7xBNEOAs8Z/X34buoVf5owBi3QvH5Q231Bs7PgrITyohuz8nR5J6iw1Yjm50BPioxpdwAw9RgDRRi3TcOJLtWuw+DK8UtfSqaq2QVEqbbfs+kq6hNC30jjD0dJKDiiUOK0NPvmfwtlVsTonRuXJYHo9HVFj5rhrRW4zus/HvyWHA0XcN439F3V2JtmEbJDCSqbxPKscRISwARfahZ25oLctXZLo9ysgJ4HVP0a8wEeH6OFvvGlPSh1fd1AS0hyPfcmNXu7pqnLASwjASgjBA"
+}
