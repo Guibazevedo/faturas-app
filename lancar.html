@@ -1,0 +1,2761 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Lançar gasto</title>
+<link rel="manifest" href="manifest-lancar.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon-lancar.png">
+<meta name="theme-color" content="#14213D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lançar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="controle-inicio" content="lancar">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='12' width='56' height='40' rx='8' fill='%2314213D'/%3E%3Crect x='4' y='22' width='56' height='8' fill='%23E8A33D'/%3E%3Crect x='12' y='39' width='18' height='5' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
+<style>/* Controle de gastos — mesma família visual dos simuladores (azul-marinho + âmbar), sem a marca RB.
+   Toda cor vem de um token; o tema escuro só redefine tokens e acompanha o aparelho. */
+:root {
+  --bg: #F4F5F7;
+  --superficie: #FFFFFF;
+  --superficie-2: #FAFBFC;
+  --campo: #FFFFFF;
+  --hover: #F2F4F7;
+  --linha: #E6E8EC;
+  --linha-forte: #D0D5DD;
+  --linha-suave: #F0F1F4;
+  --linha-hover: #F8F9FB;
+  --tinta: #101828;
+  --tinta-2: #344054;
+  --suave: #667085;
+  --suave-2: #98A2B3;
+  --placeholder: #B0B7C3;
+  --titulo: #14213D;
+  --marca: #14213D;
+  --ambar: #E8A33D;
+  --ambar-2: #F0B455;
+  --sobre-ambar: #14213D;
+  --check: #14213D;
+  --neg: #D92D20;
+  --neg-fundo: #FEF3F2;
+  --neg-borda: #FDA29B;
+  --sobre-neg: #FFFFFF;
+  --ok: #067647;
+  --ok-fundo: #ECFDF3;
+  --foco: #2F6FED;
+  --foco-anel: rgba(47, 111, 237, .16);
+  --aviso-fundo: #FFF6E5;
+  --aviso-texto: #B54708;
+  --aviso-borda: #F5D9A8;
+  --dica-fundo: #14213D;
+  --dica-texto: #FFFFFF;
+  --veu: rgba(10, 15, 30, .5);
+  --sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .08);
+  --sombra-forte: 0 10px 30px rgba(16, 24, 40, .25);
+  --raio: 16px;
+  /* Cores por pessoa (ordem fixa do cadastro). Validadas com o validador de paletas (daltonismo e contraste);
+     o aviso de contraste é coberto pelos nomes e valores sempre escritos ao lado. */
+  --serie-1: #257DE0; --serie-2: #F47230; --serie-3: #00B894; --serie-4: #F2A600;
+  --serie-5: #EE7FAC; --serie-6: #008A17; --serie-7: #6A4CE2; --serie-8: #EC4647; --serie-outros: #98A2B3;
+  --barra-abas: 64px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0D1220;
+    --superficie: #141B2D;
+    --superficie-2: #182036;
+    --campo: #0F1626;
+    --hover: #1E2740;
+    --linha: #263049;
+    --linha-forte: #36425F;
+    --linha-suave: #1C2438;
+    --linha-hover: #172036;
+    --tinta: #E7ECF5;
+    --tinta-2: #C3CAD8;
+    --suave: #96A1B6;
+    --suave-2: #6E7990;
+    --placeholder: #56627A;
+    --titulo: #E3EAFB;
+    --marca: #E3EAFB;
+    --check: #8FB2FF;
+    --neg: #FF7A6E;
+    --neg-fundo: #3A1B1B;
+    --neg-borda: #7A302A;
+    --sobre-neg: #1A0B0A;
+    --ok: #5BE08F;
+    --ok-fundo: #133523;
+    --foco: #7AA2FF;
+    --foco-anel: rgba(122, 162, 255, .28);
+    --aviso-fundo: #3A2A0F;
+    --aviso-texto: #F6B860;
+    --aviso-borda: #5C4418;
+    --dica-fundo: #E3EAFB;
+    --dica-texto: #0D1220;
+    --veu: rgba(0, 0, 0, .6);
+    --sombra: 0 1px 2px rgba(0, 0, 0, .4), 0 1px 3px rgba(0, 0, 0, .3);
+    --sombra-forte: 0 10px 30px rgba(0, 0, 0, .5);
+    --serie-1: #338CED; --serie-2: #E76624; --serie-3: #00A888; --serie-4: #D28E05;
+    --serie-5: #E24D8B; --serie-6: #0AAC23; --serie-7: #9887EF; --serie-8: #EB6263; --serie-outros: #6E7990;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tinta);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: var(--foco); }
+h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--titulo); letter-spacing: -.005em; }
+.suave { color: var(--suave); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.neg { color: var(--neg); }
+.sem-js { margin: 24px; padding: 16px; background: var(--aviso-fundo); border-radius: 12px; }
+
+/* ---------- topo ---------- */
+.topo {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linha);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 24px;
+}
+.marca { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.marca-icone { width: 40px; height: 40px; border-radius: 11px; background: var(--superficie-2); box-shadow: 0 0 0 1px var(--linha); display: grid; place-items: center; color: var(--marca); flex: none; }
+.marca-icone svg { width: 28px; height: 28px; }
+.marca-nome { display: block; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); }
+.topo h1 { margin: 1px 0 0; font-size: 19px; font-weight: 700; color: var(--titulo); letter-spacing: -.01em; }
+.mes-nav { display: flex; align-items: center; gap: 6px; }
+.mes-nav strong { min-width: 190px; text-align: center; font-size: 17px; font-weight: 700; color: var(--titulo); }
+.topo-acoes { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+
+.estado { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--suave); max-width: 560px; }
+.estado-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--suave-2); flex: none; }
+.estado[data-estado="salvo"] .estado-ponto { background: var(--ok); }
+.estado[data-estado="pendente"] .estado-ponto, .estado[data-estado="salvando"] .estado-ponto { background: var(--ambar); }
+.estado[data-estado="salvando"] .estado-ponto { animation: pulso 1s ease-in-out infinite; }
+.estado[data-estado="erro"] { color: var(--neg); font-weight: 600; }
+.estado[data-estado="erro"] .estado-ponto { background: var(--neg); }
+@keyframes pulso { 50% { opacity: .3; } }
+
+/* ---------- abas ---------- */
+.abas { display: flex; gap: 4px; padding: 0 24px; background: var(--superficie); border-bottom: 1px solid var(--linha); overflow-x: auto; }
+.abas button {
+  font: inherit; font-weight: 600; font-size: 14px; color: var(--suave); background: none; border: 0;
+  padding: 12px 14px 11px; border-bottom: 2.5px solid transparent; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; -webkit-tap-highlight-color: transparent;
+}
+.aba-icone { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.abas button:hover { color: var(--tinta-2); }
+.abas button[aria-selected="true"] { color: var(--titulo); border-bottom-color: var(--ambar); }
+.abas button:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; border-radius: 6px; }
+
+/* ---------- botões ---------- */
+.btn {
+  font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1;
+  height: 36px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--linha-forte); background: var(--superficie); color: var(--tinta-2);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s;
+  text-decoration: none;
+}
+.btn:hover { background: var(--hover); }
+.btn:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primario { background: var(--ambar); border-color: var(--ambar); color: var(--sobre-ambar); }
+.btn-primario:hover { background: var(--ambar-2); border-color: var(--ambar-2); }
+.btn-fantasma { border-color: transparent; background: transparent; color: var(--suave); }
+.btn-fantasma:hover { background: var(--hover); color: var(--tinta-2); }
+.btn-perigo, .btn-perigo:hover { background: var(--neg); border-color: var(--neg); color: var(--sobre-neg); }
+.btn-mini { height: 28px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+.btn-icone { width: 36px; padding: 0; font-size: 20px; color: var(--tinta-2); }
+.btn-link { border: 0; background: none; color: var(--foco); padding: 0; height: auto; font-weight: 600; }
+.btn-link:hover { background: none; text-decoration: underline; }
+.confirmacao { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.confirmacao-texto { font-weight: 600; color: var(--tinta-2); font-size: 13px; }
+
+/* ---------- página e quadros ---------- */
+.pagina { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px 24px 8px; flex: 1; }
+.tela { display: grid; gap: 18px; }
+.carregando { color: var(--suave); text-align: center; padding: 60px 0; }
+.quadro { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; }
+.quadro-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 16px 18px 14px; border-bottom: 1px solid var(--linha); }
+.quadro-cab .titulos { display: grid; gap: 2px; min-width: 0; }
+.quadro-cab h2 { display: flex; align-items: center; gap: 8px; }
+.quadro-cab .sub { color: var(--suave); font-size: 13px; }
+.quadro-cab .botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.quadro-corpo { padding: 16px 18px; }
+.trilha { margin-bottom: -6px; }
+.vazio { padding: 36px 18px; text-align: center; color: var(--suave); display: grid; gap: 14px; justify-items: center; }
+.colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+
+/* ---------- listas (no lugar das tabelas: nada passa da largura da tela) ---------- */
+.lista { display: block; }
+.linha {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 58px;
+  padding: 10px 18px; border-bottom: 1px solid var(--linha-suave); color: inherit;
+}
+.lista > .linha:last-child { border-bottom: 0; }
+.linha[data-acao] { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.linha[data-acao]:hover { background: var(--linha-hover); }
+.linha[data-acao]:active { background: var(--hover); }
+.linha:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.linha-texto { flex: 1 1 0; min-width: 0; display: grid; gap: 1px; }
+.linha-titulo { font-weight: 600; color: var(--tinta); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-sub { font-size: 12.5px; color: var(--suave); overflow-wrap: anywhere; }
+.linha-valor { font-weight: 650; font-size: 15px; color: var(--tinta); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.linha-valor.neg { color: var(--neg); }
+.seta { color: var(--suave-2); font-size: 20px; line-height: 1; margin-left: -4px; }
+.linha.arquivado .linha-titulo, .linha.arquivado .linha-valor { color: var(--suave); }
+.linha-acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.amostra { width: 12px; height: 12px; border-radius: 4px; flex: none; display: inline-block; }
+.amostra-cartao {
+  width: 30px; height: 20px; border-radius: 5px; flex: none; display: inline-block;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1);
+  background-image: linear-gradient(transparent 28%, rgba(255, 255, 255, .45) 28%, rgba(255, 255, 255, .45) 44%, transparent 44%);
+}
+.lista-titulo {
+  padding: 10px 18px 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--suave); background: var(--superficie-2); border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha-suave);
+}
+.grupo {
+  padding: 8px 18px 6px; font-size: 12px; font-weight: 700; color: var(--suave);
+  background: var(--superficie-2); border-bottom: 1px solid var(--linha-suave);
+}
+.grupo:not(:first-child) { border-top: 1px solid var(--linha-suave); }
+
+/* total em destaque e barra dividida (2px de respiro entre as fatias, pontas arredondadas) */
+.hero { padding: 18px 18px 16px; display: grid; gap: 6px; justify-items: start; }
+.hero-titulo { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.hero-rotulo { font-size: 13px; color: var(--suave); font-weight: 600; }
+.hero-valor { font-size: 34px; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; color: var(--titulo); font-variant-numeric: tabular-nums; }
+.hero-valor.neg { color: var(--neg); }
+.hero-sub { font-size: 13px; color: var(--suave); }
+.hero-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.hero + .lista, .hero + .vazio { border-top: 1px solid var(--linha); }
+.barra-seg { display: flex; gap: 2px; width: 100%; height: 12px; border-radius: 4px; overflow: hidden; }
+.hero .barra-seg { margin-top: 8px; }
+.barra-seg > span { min-width: 3px; height: 100%; }
+.trilho { flex: 1 0 100%; }
+.trilho .barra-seg { height: 8px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 12px 18px; border-bottom: 1px solid var(--linha); font-size: 12.5px; color: var(--tinta-2); }
+.legenda > span { display: inline-flex; align-items: center; gap: 6px; }
+.segmentado { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--hover); }
+.segmentado button {
+  font: inherit; font-size: 13px; font-weight: 600; border: 0; background: transparent; color: var(--suave);
+  height: 30px; padding: 0 12px; border-radius: 8px; cursor: pointer;
+}
+.segmentado button[aria-pressed="true"] { background: var(--superficie); color: var(--titulo); box-shadow: var(--sombra); }
+.segmentado button:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+
+/* ---------- filtros ---------- */
+.filtros { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--linha); }
+.mais { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--linha); color: var(--suave); font-size: 13px; }
+
+/* ---------- campos ---------- */
+.in {
+  width: 100%; height: 40px; border: 1px solid var(--linha-forte); border-radius: 10px;
+  background: var(--campo); color: var(--tinta); font: inherit; font-size: 14.5px; padding: 0 12px;
+  transition: border-color .15s, box-shadow .15s;
+}
+select.in { padding-right: 8px; }
+.in::placeholder { color: var(--placeholder); }
+.in:focus { outline: none; border-color: var(--foco); box-shadow: 0 0 0 3px var(--foco-anel); }
+.in-num { text-align: right; font-variant-numeric: tabular-nums; }
+.campo { display: grid; gap: 6px; min-width: 0; align-content: start; } /* sem isso, o campo ao lado de um com ajuda desce */
+.campo > span:first-child, .rotulo { font-size: 12.5px; font-weight: 650; color: var(--tinta-2); }
+.ajuda { font-size: 12.5px; color: var(--suave); }
+.grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.grade .largo { grid-column: 1 / -1; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.opcao { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--tinta-2); }
+.opcao input { width: 17px; height: 17px; margin: 0; accent-color: var(--check); cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-op { position: relative; display: inline-flex; max-width: 100%; }
+/* O campo cobre o chip inteiro (transparente): o toque cai nele e o leitor de tela o encontra. */
+.chip-op input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.chip-op span, .chip-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; max-width: 100%;
+  border: 1px solid var(--linha-forte); background: var(--campo); color: var(--tinta-2); font: inherit; font-weight: 600; font-size: 14px;
+  cursor: pointer; user-select: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+}
+.chip-op .amostra-cartao { width: 20px; height: 14px; border-radius: 3px; }
+.chip-op input:checked + span, .chip-btn[aria-pressed="true"] { background: var(--marca); border-color: var(--marca); color: var(--superficie); }
+.chip-op input:focus-visible + span, .chip-btn:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.form-compra { display: grid; gap: 16px; }
+.valor-grande { display: grid; justify-items: center; gap: 2px; }
+.valor-grande .rotulo { font-size: 12.5px; font-weight: 650; color: var(--suave); }
+.in.in-valor {
+  height: 60px; max-width: 300px; border: 0; border-bottom: 2px solid var(--linha-forte); border-radius: 0; background: transparent;
+  text-align: center; font-size: 36px; font-weight: 750; letter-spacing: -.02em; color: var(--titulo); font-variant-numeric: tabular-nums;
+}
+.in.in-valor:focus { box-shadow: none; border-bottom-color: var(--ambar); }
+.linha-data, .linha-parcelas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.linha-data .in-data { width: auto; min-width: 150px; height: 38px; }
+.stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--linha-forte); border-radius: 12px; overflow: hidden; background: var(--campo); }
+.stepper button { width: 46px; height: 40px; border: 0; background: transparent; color: var(--tinta-2); font: inherit; font-size: 22px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stepper button:active { background: var(--hover); }
+.stepper button:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.stepper .in { width: 56px; height: 40px; border: 0; border-left: 1px solid var(--linha); border-right: 1px solid var(--linha); border-radius: 0; text-align: center; font-weight: 700; -moz-appearance: textfield; appearance: textfield; }
+.stepper .in::-webkit-inner-spin-button, .stepper .in::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper .in:focus { box-shadow: inset 0 0 0 2px var(--foco); }
+.mais-opcoes { border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; }
+.mais-opcoes > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.mais-opcoes > summary::-webkit-details-marker { display: none; }
+.mais-opcoes > summary::after {
+  content: ''; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave);
+  transform: translateY(-2px) rotate(45deg); transition: transform .15s;
+}
+.mais-opcoes[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.mais-corpo { display: grid; gap: 14px; }
+.mais-corpo .ajuda { margin: 0; }
+.mais-corpo #c-bloco-entrada:empty, .mais-corpo #c-bloco-modo:empty, .mais-corpo #c-bloco-valores:empty { display: none; }
+.valores-partes { display: grid; gap: 8px; }
+.previa-divisao { display: block; margin-top: 4px; }
+.linha-parte { display: flex; align-items: center; gap: 10px; }
+.linha-parte .nome { min-width: 110px; font-weight: 600; color: var(--tinta-2); }
+.linha-parte .in { width: 150px; }
+.posicao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--tinta-2); }
+.posicao select.in { width: auto; height: 34px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset legend { padding: 0; margin-bottom: 8px; font-size: 12.5px; font-weight: 650; color: var(--tinta-2); }
+details > summary { cursor: pointer; font-weight: 650; color: var(--tinta-2); font-size: 13px; }
+details[open] > summary { margin-bottom: 12px; }
+.cores { display: flex; gap: 8px; flex-wrap: wrap; }
+.cores label { position: relative; display: block; }
+.cores input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.cores span { display: block; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.cores input:checked + span { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--tinta); }
+.cores input:focus-visible + span { outline: 2px solid var(--foco); outline-offset: 4px; }
+.previa { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--superficie-2); border: 1px solid var(--linha); color: var(--tinta-2); font-size: 13.5px; }
+.erro { color: var(--neg); font-weight: 600; margin: 0; min-height: 0; }
+.erro:empty { display: none; }
+.erros { margin: 0; padding: 10px 14px 10px 30px; border-radius: 12px; background: var(--neg-fundo); color: var(--neg); border: 1px solid var(--neg-borda); font-weight: 600; }
+.erros:empty { display: none; }
+
+/* ---------- telas de entrada (configuração, senha, Telegram, erro) ---------- */
+.entrada { display: grid; place-items: start center; padding: 24px 0 40px; }
+.cartao-entrada { width: min(520px, 100%); background: var(--superficie); border: 1px solid var(--linha); border-radius: 20px; box-shadow: var(--sombra); padding: 26px; display: grid; gap: 16px; }
+.cartao-entrada h2 { font-size: 20px; }
+.cartao-entrada p { margin: 0; }
+.passos { margin: 0; padding-left: 20px; color: var(--tinta-2); display: grid; gap: 4px; font-size: 13.5px; }
+.marcar { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--tinta-2); font-size: 14px; }
+.marcar input { width: 18px; height: 18px; margin: 0; accent-color: var(--marca); flex: none; }
+.aviso-entrada { padding: 10px 14px; border-radius: 12px; background: var(--aviso-fundo); color: var(--aviso-texto); border: 1px solid var(--aviso-borda); font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+
+/* ---------- diálogo ---------- */
+.veu { position: fixed; inset: 0; z-index: 40; background: var(--veu); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px 16px; overflow-y: auto; }
+.dialogo, .caixa { width: min(640px, 100%); background: var(--superficie); color: var(--tinta); border-radius: 18px; box-shadow: var(--sombra-forte); padding: 22px; display: grid; gap: 16px; }
+.dialogo-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialogo-cab h2 { font-size: 18px; }
+.dialogo > form { display: grid; gap: 16px; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+.botoes .esquerda { margin-right: auto; }
+.caixa textarea { width: 100%; font: inherit; font-size: 14px; padding: 10px; border: 1px solid var(--linha-forte); border-radius: 10px; resize: vertical; background: var(--campo); color: var(--tinta); }
+
+/* ---------- botão + (novo lançamento) ---------- */
+.fab {
+  position: fixed; right: 28px; bottom: 28px; z-index: 30; width: 60px; height: 60px; border-radius: 50%; border: 0;
+  background: var(--ambar); color: var(--sobre-ambar); box-shadow: 0 8px 20px rgba(16, 24, 40, .28); cursor: pointer;
+  display: grid; place-items: center; -webkit-tap-highlight-color: transparent; transition: background .15s, transform .1s;
+}
+.fab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.fab:hover { background: var(--ambar-2); }
+.fab:active { transform: scale(.95); }
+.fab:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
+body.em-app .pagina { padding-bottom: 96px; }
+
+/* ---------- avisos, dica, rodapé ---------- */
+.avisos { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.avisos:empty { display: none; }
+.aviso { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 12px 14px 12px 16px; border-radius: 12px; background: var(--aviso-fundo); color: var(--aviso-texto); border: 1px solid var(--aviso-borda); font-weight: 600; }
+.dica {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+  background: var(--dica-fundo); color: var(--dica-texto); padding: 10px 16px; border-radius: 12px;
+  font-size: 13.5px; box-shadow: var(--sombra-forte); max-width: calc(100% - 32px); text-align: center;
+}
+.rodape { padding: 22px 16px 28px; color: var(--suave); font-size: 12px; text-align: center; }
+dl.dados { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; }
+dl.dados dt { color: var(--suave); }
+dl.dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+@media (max-width: 900px) {
+  .topo { padding: 12px 16px; }
+  .abas { padding: 0 8px; }
+  .pagina, .avisos { padding-left: 16px; padding-right: 16px; }
+  .colunas { grid-template-columns: 1fr; }
+  .mes-nav strong { min-width: 150px; font-size: 16px; }
+}
+/* Celular (e o Telegram): cara de app. Topo fixo, abas embaixo com ícone, botão + acima delas,
+   formulários em tela cheia. env(safe-area-inset-*) respeita o entalhe e a barra de início do iPhone. */
+@media (max-width: 720px) {
+  .topo { position: sticky; top: 0; z-index: 20; padding: max(10px, env(safe-area-inset-top)) 12px 8px; gap: 4px 12px; justify-content: center; }
+  body[data-nav="mes"] .marca { display: none; }
+  .marca-icone { width: 32px; height: 32px; border-radius: 9px; }
+  .marca-icone svg { width: 22px; height: 22px; }
+  .marca-nome { display: none; }
+  .topo h1 { font-size: 17px; }
+  .mes-nav { flex: 1 1 100%; justify-content: center; }
+  .mes-nav strong { min-width: 0; flex: 0 1 auto; }
+  .topo-acoes { flex: 1 1 100%; justify-content: center; }
+  .estado { font-size: 12px; }
+  .abas {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+    padding: 0 0 env(safe-area-inset-bottom); border-top: 1px solid var(--linha); border-bottom: 0; overflow: visible;
+  }
+  .abas button { flex-direction: column; gap: 3px; height: var(--barra-abas); padding: 9px 2px 6px; font-size: 11px; border-bottom: 0; min-width: 0; }
+  .abas button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .abas button[aria-selected="true"] { color: var(--titulo); }
+  .abas button[aria-selected="true"] .aba-icone { stroke: var(--ambar); stroke-width: 2.2; }
+  .aba-icone { width: 24px; height: 24px; }
+  body.em-app { padding-bottom: calc(var(--barra-abas) + env(safe-area-inset-bottom)); }
+  body.em-app .pagina { padding-bottom: 88px; }
+  .fab { right: 16px; bottom: calc(var(--barra-abas) + env(safe-area-inset-bottom) + 14px); width: 58px; height: 58px; }
+  body.em-app .dica { bottom: calc(var(--barra-abas) + env(safe-area-inset-bottom) + 84px); }
+  .pagina { padding-top: 14px; }
+  .tela { gap: 14px; }
+  .quadro-cab { padding: 14px 16px 12px; }
+  .linha { padding: 10px 16px; }
+  .hero, .lista-titulo, .grupo, .legenda { padding-left: 16px; padding-right: 16px; }
+  .filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px 16px; }
+  .filtros input[type="search"] { grid-column: 1 / -1; }
+  .linha.com-acoes .linha-acoes { flex: 1 0 100%; justify-content: flex-start; padding-left: 42px; }
+  .linha.com-acoes.recuo-curto .linha-acoes { padding-left: 24px; }
+  .botoes-acesso .btn { flex: 1 1 100%; }
+  /* formulários em tela cheia, com os botões sempre à vista embaixo */
+  .veu { padding: 0; align-items: flex-start; }
+  .dialogo { width: 100%; min-height: 100%; border-radius: 0; box-shadow: none; padding: max(14px, env(safe-area-inset-top)) 16px 0; display: flex; flex-direction: column; }
+  /* o formulário ocupa a tela toda e os botões ficam no pé, como nos apps */
+  .dialogo > form { flex: 1 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .dialogo > form > .botoes:last-child { margin-top: auto; }
+  .dialogo > form > .botoes:last-child {
+    position: sticky; bottom: 0; z-index: 2; margin-left: -16px; margin-right: -16px; /* margin-top: auto (acima) empurra para o pé */ padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--superficie); border-top: 1px solid var(--linha);
+  }
+  .botoes-form .btn { height: 44px; font-size: 15px; flex: 1 1 0; }
+  .botoes-form .esquerda { flex: 0 0 auto; margin-right: 0; }
+}
+@media (max-width: 560px) {
+  .grade { grid-template-columns: 1fr; }
+  .in { font-size: 16px; } /* 16px: o iPhone não dá zoom ao tocar no campo */
+  .hero-valor { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<noscript><p class="sem-js">O Controle de gastos precisa de JavaScript. Abra no Chrome, no Edge ou no Safari.</p></noscript>
+
+<header class="topo">
+  <div class="marca">
+    <span class="marca-icone" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="8" fill="currentColor"/><rect x="4" y="22" width="56" height="8" fill="#E8A33D"/><rect x="12" y="39" width="18" height="5" rx="2" fill="#fff"/></svg>
+    </span>
+    <div class="marca-texto">
+      <span class="marca-nome">Organizador</span>
+      <h1>Controle de gastos</h1>
+    </div>
+  </div>
+  <div class="mes-nav" id="mes-nav" hidden>
+    <button type="button" class="btn btn-icone" data-acao="mes-anterior" aria-label="Mês anterior" title="Mês anterior">‹</button>
+    <strong id="mes-titulo" aria-live="polite"></strong>
+    <button type="button" class="btn btn-icone" data-acao="mes-seguinte" aria-label="Próximo mês" title="Próximo mês">›</button>
+    <button type="button" class="btn btn-fantasma btn-mini" data-acao="mes-hoje" title="Voltar ao mês do próximo vencimento">Hoje</button>
+  </div>
+  <div class="topo-acoes" id="topo-acoes" hidden>
+    <span id="estado-gravacao" class="estado" role="status" aria-live="polite"></span>
+  </div>
+</header>
+
+<nav class="abas" id="abas" role="tablist" aria-label="Telas" hidden>
+  <button type="button" role="tab" data-aba="mes"><svg class="aba-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Mês</span></button>
+  <button type="button" role="tab" data-aba="proximos"><svg class="aba-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M10 20V7M15 20v-9M20 20V4"/></svg><span>Próximos</span></button>
+  <button type="button" role="tab" data-aba="lancamentos"><svg class="aba-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4" cy="6.5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="17.5" r="1"/></svg><span>Lançamentos</span></button>
+  <button type="button" role="tab" data-aba="cadastros"><svg class="aba-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M7 14.5h4"/></svg><span>Cadastros</span></button>
+</nav>
+
+<div id="avisos" class="avisos" aria-live="polite"></div>
+<main class="pagina" id="pagina"><p class="carregando">Abrindo…</p></main>
+
+<button type="button" id="fab" class="fab" data-acao="lancar" aria-label="Novo lançamento" title="Novo lançamento" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="dialogo" class="veu" hidden></div>
+<div id="dica" class="dica" role="status" hidden></div>
+<div id="copia-manual" class="veu" role="dialog" aria-labelledby="copia-titulo" hidden>
+  <div class="caixa">
+    <h2 id="copia-titulo">Copie o texto abaixo</h2>
+    <p class="suave">O navegador não deixou copiar sozinho. Selecione o texto e copie com Ctrl+C.</p>
+    <textarea readonly rows="9"></textarea>
+    <div class="botoes"><button type="button" class="btn" data-acao="fechar-copia">Fechar</button></div>
+  </div>
+</div>
+
+<footer class="rodape">Controle de gastos · v2.1 · 07/12/2026 · Os dados ficam no seu repositório privado do GitHub. Neste computador nada fica guardado, a não ser que você marque “Lembrar neste aparelho”.</footer>
+<script>/* Núcleo — Controle de gastos (faturas de cartão; antes "Organizador de faturas"). Puro (sem DOM).
+   UMD: module.exports no Node (testes), globalThis.Nucleo no navegador e no Worker do Cloudflare
+   (globalThis porque no Worker, como ES module, não há `this` no topo do arquivo e no Node não há `self`).
+   Convenções: dinheiro em centavos inteiros; datas 'AAAA-MM-DD'; competência (mês do vencimento) 'AAAA-MM'.
+   Datas em texto ISO comparam certo como texto ('2026-12-07' < '2026-12-28'), então não há fuso horário envolvido. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Nucleo = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------- datas e competência (spec §4.1) ----------
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function ultimoDia(ano, mes) { return new Date(Date.UTC(ano, mes, 0)).getUTCDate(); }
+  function partesComp(comp) { return [Number(comp.slice(0, 4)), Number(comp.slice(5, 7))]; }
+  function montarComp(ano, mes) { return ano + '-' + dois(mes); }
+  function montarData(ano, mes, dia) { return ano + '-' + dois(mes) + '-' + dois(dia); }
+
+  function somaMeses(comp, n) {
+    var p = partesComp(comp);
+    var total = p[0] * 12 + (p[1] - 1) + n;
+    return montarComp(Math.floor(total / 12), (total % 12 + 12) % 12 + 1);
+  }
+
+  function difMeses(a, b) { // quantos meses de a até b
+    var pa = partesComp(a), pb = partesComp(b);
+    return (pb[0] * 12 + pb[1]) - (pa[0] * 12 + pa[1]);
+  }
+
+  function compDaData(data) { return data.slice(0, 7); }
+
+  function dataValida(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var a = Number(s.slice(0, 4)), m = Number(s.slice(5, 7)), d = Number(s.slice(8, 10));
+    return a >= 2000 && a <= 2200 && m >= 1 && m <= 12 && d >= 1 && d <= ultimoDia(a, m);
+  }
+
+  function compValida(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}$/.test(s)) return false;
+    var a = Number(s.slice(0, 4)), m = Number(s.slice(5, 7));
+    return a >= 2000 && a <= 2200 && m >= 1 && m <= 12;
+  }
+
+  // Datas-padrão da fatura de um cartão numa competência: vencimento no próprio mês; fechamento no
+  // mesmo mês quando o dia de vencimento é maior que o de fechamento, senão no mês anterior.
+  // Dia que não existe no mês (31 em fevereiro) vira o último dia do mês.
+  function datasPadrao(cartao, comp) {
+    var p = partesComp(comp);
+    var venc = montarData(p[0], p[1], Math.min(cartao.diaVencimento, ultimoDia(p[0], p[1])));
+    var mesFech = cartao.diaVencimento > cartao.diaFechamento ? comp : somaMeses(comp, -1);
+    var pf = partesComp(mesFech);
+    var fech = montarData(pf[0], pf[1], Math.min(cartao.diaFechamento, ultimoDia(pf[0], pf[1])));
+    return { fechamento: fech, vencimento: venc };
+  }
+
+  // ajustes: objeto 'idCartão|competência' → {fechamento?, vencimento?}. O ajuste do mês prevalece.
+  function datasFatura(cartao, comp, ajustes) {
+    var base = datasPadrao(cartao, comp);
+    var aj = ajustes && ajustes[cartao.id + '|' + comp];
+    if (!aj) return { fechamento: base.fechamento, vencimento: base.vencimento, ajustada: false };
+    return {
+      fechamento: aj.fechamento || base.fechamento,
+      vencimento: aj.vencimento || base.vencimento,
+      ajustada: true
+    };
+  }
+
+  // Compra feita no dia do fechamento: vai para a fatura seguinte ('proxima', padrão) ou entra na que
+  // está fechando ('atual'). Como isso varia por banco, é uma opção do cartão.
+  function entraNaFatura(data, fechamento, regra) {
+    return regra === 'atual' ? data <= fechamento : data < fechamento;
+  }
+
+  // Primeira fatura cujo fechamento ainda aceita a compra. A competência certa está sempre entre o mês
+  // da compra e dois meses depois; começar um mês antes cobre ajuste que adiantou um fechamento.
+  function competenciaDaCompra(cartao, data, ajustes) {
+    var comp = somaMeses(compDaData(data), -1);
+    for (var i = 0; i < 6; i++) {
+      if (entraNaFatura(data, datasFatura(cartao, comp, ajustes).fechamento, cartao.noDiaDoFechamento)) return comp;
+      comp = somaMeses(comp, 1);
+    }
+    return comp; // só com ajuste incoerente (validarAjuste impede)
+  }
+
+  // Aberta enquanto aceita compra; depois disso, fechada (o organizador não controla pagamento).
+  function situacaoFatura(datas, hoje, regra) {
+    return entraNaFatura(hoje, datas.fechamento, regra) ? 'aberta' : 'fechada';
+  }
+
+  function fmtData(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
+
+  // O fechamento ajustado precisa ficar entre os fechamentos vizinhos (senão uma compra poderia cair
+  // em duas faturas ou em nenhuma) e o vencimento, depois do fechamento.
+  function validarAjuste(cartao, comp, fechamento, vencimento, ajustes) {
+    if (!dataValida(fechamento) || !dataValida(vencimento)) return 'Data inválida.';
+    if (vencimento <= fechamento) return 'O vencimento precisa ser depois do fechamento.';
+    var outros = {};
+    Object.keys(ajustes || {}).forEach(function (k) { if (k !== cartao.id + '|' + comp) outros[k] = ajustes[k]; });
+    var anterior = datasFatura(cartao, somaMeses(comp, -1), outros).fechamento;
+    var proximo = datasFatura(cartao, somaMeses(comp, 1), outros).fechamento;
+    if (fechamento <= anterior) return 'O fechamento precisa ficar depois do fechamento anterior (' + fmtData(anterior) + ').';
+    if (fechamento >= proximo) return 'O fechamento precisa ficar antes do próximo fechamento (' + fmtData(proximo) + ').';
+    return null;
+  }
+
+  // ---------- parcelas e divisão (spec §4.3, §4.4) ----------
+  function somar(lista) { var s = 0; for (var i = 0; i < lista.length; i++) s += lista[i]; return s; }
+
+  // Total em N parcelas; o centavo que sobra vai na 1ª ('primeira', padrão da maioria dos bancos) ou na
+  // última. Estorno (total negativo) é o espelho do positivo.
+  function valoresParcelas(total, n, sobra) {
+    var sinal = total < 0 ? -1 : 1;
+    var abs = Math.abs(total);
+    var base = Math.floor(abs / n);
+    var resto = abs - base * n;
+    var v = [];
+    for (var i = 0; i < n; i++) v.push(base);
+    v[sobra === 'ultima' ? n - 1 : 0] += resto;
+    return v.map(function (x) { return x === 0 ? 0 : x * sinal; });
+  }
+
+  // Partes iguais do total entre as pessoas marcadas; o centavo que sobra fica com o titular (se estiver
+  // entre elas) ou com a primeira marcada.
+  function partesIguais(total, pessoas, titularId) {
+    var sinal = total < 0 ? -1 : 1;
+    var abs = Math.abs(total);
+    var base = Math.floor(abs / pessoas.length);
+    var resto = abs - base * pessoas.length;
+    var quem = pessoas.indexOf(titularId) >= 0 ? pessoas.indexOf(titularId) : 0;
+    return pessoas.map(function (p, i) {
+      var v = base + (i === quem ? resto : 0);
+      return { pessoa: p, valor: v === 0 ? 0 : v * sinal };
+    });
+  }
+
+  // Divide cada parcela entre as pessoas na proporção da parte de cada uma no total.
+  // Exato: cada valor é o piso ou o teto da proporção; a soma de cada parcela fecha com o valor da parcela
+  // e a soma de cada pessoa fecha com a parte dela. Os centavos que faltam depois dos pisos são
+  // distribuídos por fluxo máximo (pessoa → parcela, só onde a proporção tem fração), o que sempre tem
+  // solução e nunca gera valor negativo. Busca em ordem de pessoa e de parcela: resultado determinístico.
+  function alocarDivisao(parcelas, partes) {
+    var n = parcelas.length, m = partes.length;
+    if (m === 0) return parcelas.map(function () { return []; });
+    if (m === 1) return parcelas.map(function (v) { return [{ pessoa: partes[0].pessoa, valor: v }]; });
+    var total = somar(parcelas);
+    var sinal = total < 0 ? -1 : 1;
+    var T = Math.abs(total);
+    var A = parcelas.map(Math.abs);
+    var S = partes.map(function (p) { return Math.abs(p.valor); });
+    if (T === 0) return parcelas.map(function () { return partes.map(function (p) { return { pessoa: p.pessoa, valor: 0 }; }); });
+
+    var piso = [], fracao = [];
+    var bT = BigInt(T);
+    for (var p = 0; p < m; p++) {
+      piso.push([]); fracao.push([]);
+      for (var k = 0; k < n; k++) {
+        var num = BigInt(S[p]) * BigInt(A[k]); // BigInt: centavos × centavos passa de 2^53
+        piso[p].push(Number(num / bT));
+        fracao[p].push(num % bT > BigInt(0));
+      }
+    }
+
+    // Rede: 0 = origem; 1..m = pessoas; m+1..m+n = parcelas; m+n+1 = destino.
+    var V = m + n + 2, FONTE = 0, DESTINO = V - 1;
+    var cap = [];
+    for (var i = 0; i < V; i++) { cap.push([]); for (var j = 0; j < V; j++) cap[i].push(0); }
+    for (p = 0; p < m; p++) {
+      var somaP = 0;
+      for (k = 0; k < n; k++) { somaP += piso[p][k]; if (fracao[p][k]) cap[1 + p][1 + m + k] = 1; }
+      cap[FONTE][1 + p] = S[p] - somaP;
+    }
+    for (k = 0; k < n; k++) {
+      var somaK = 0;
+      for (p = 0; p < m; p++) somaK += piso[p][k];
+      cap[1 + m + k][DESTINO] = A[k] - somaK;
+    }
+
+    // Edmonds–Karp: caminho mais curto (BFS) até não haver mais.
+    for (;;) {
+      var anterior = []; for (i = 0; i < V; i++) anterior.push(-1);
+      anterior[FONTE] = FONTE;
+      var fila = [FONTE];
+      while (fila.length && anterior[DESTINO] < 0) {
+        var u = fila.shift();
+        for (var w = 0; w < V; w++) {
+          if (anterior[w] < 0 && cap[u][w] > 0) { anterior[w] = u; fila.push(w); }
+        }
+      }
+      if (anterior[DESTINO] < 0) break;
+      var gargalo = Infinity;
+      for (w = DESTINO; w !== FONTE; w = anterior[w]) gargalo = Math.min(gargalo, cap[anterior[w]][w]);
+      for (w = DESTINO; w !== FONTE; w = anterior[w]) { cap[anterior[w]][w] -= gargalo; cap[w][anterior[w]] += gargalo; }
+    }
+
+    var resultado = [];
+    for (k = 0; k < n; k++) {
+      var linha = [];
+      for (p = 0; p < m; p++) {
+        var extra = fracao[p][k] && cap[1 + p][1 + m + k] === 0 ? 1 : 0; // aresta de capacidade 1 usada
+        var v = piso[p][k] + extra;
+        linha.push({ pessoa: partes[p].pessoa, valor: v === 0 ? 0 : v * sinal });
+      }
+      resultado.push(linha);
+    }
+    return resultado;
+  }
+
+  // Parcelas calculadas da compra (nunca gravadas). A parcela k cai na fatura da data da compra
+  // + (k − 1) + deslocamento; o deslocamento cobre compra em andamento e parcela que o banco pôs noutra fatura.
+  function parcelasDaCompra(compra, cartao, ajustes) {
+    var n = compra.parcelas;
+    var valores = valoresParcelas(compra.valor, n, cartao.sobraCentavo);
+    var partes = (compra.divisao && compra.divisao.partes) || [];
+    var matriz = alocarDivisao(valores, partes);
+    var primeira = somaMeses(competenciaDaCompra(cartao, compra.data, ajustes), compra.deslocamento || 0);
+    return valores.map(function (v, i) {
+      return { k: i + 1, n: n, comp: somaMeses(primeira, i), valor: v, partes: matriz[i] };
+    });
+  }
+
+  // ---------- dinheiro e textos ----------
+  // Jeito brasileiro: com vírgula, ponto é milhar ("1.234,56"). Sem vírgula, ponto seguido de grupos de 3
+  // dígitos é milhar ("1.800"); o resto é decimal ("12.49"), o que cobre teclado numérico só com ponto.
+  // No máximo 2 casas (é dinheiro). Devolve centavos inteiros, ou null.
+  function parseValor(texto) {
+    if (texto === null || texto === undefined) return null;
+    var t = String(texto).replace(/[−–]/g, '-').replace(/R\$|\s| /g, '');
+    if (t === '') return null;
+    if (t.indexOf(',') >= 0) {
+      var pedacos = t.split(',');
+      if (pedacos.length > 2) return null;
+      if (pedacos[0].indexOf('.') >= 0 && !/^-?\d{1,3}(\.\d{3})+$/.test(pedacos[0])) return null;
+      t = t.replace(/\./g, '').replace(',', '.');
+    } else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) {
+      t = t.replace(/\./g, '');
+    }
+    var m = /^(-?)(\d*)(?:\.(\d{0,2}))?$/.exec(t);
+    if (!m || (m[2] === '' && !m[3])) return null;
+    var dec = m[3] || '';
+    while (dec.length < 2) dec += '0';
+    var c = (m[2] === '' ? 0 : Number(m[2])) * 100 + Number(dec);
+    if (!isFinite(c) || c > 9e15) return null;
+    return m[1] === '-' && c !== 0 ? -c : c;
+  }
+
+  function fmtNum(c) {
+    var abs = Math.abs(c);
+    var s = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dois(abs % 100);
+    return (c < 0 ? '-' : '') + s;
+  }
+  function fmtValor(c) { return (c < 0 ? '-' : '') + 'R$ ' + fmtNum(Math.abs(c)); }
+  function fmtDataCurta(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  // 'longo' → "Dezembro de 2026"; 'minusculo' → "dezembro de 2026"; 'curto' → "dez/2026"; 'mes' → "dez".
+  function nomeComp(comp, formato) {
+    var p = partesComp(comp), i = p[1] - 1;
+    if (formato === 'curto') return MESES_CURTOS[i] + '/' + p[0];
+    if (formato === 'mes') return MESES_CURTOS[i];
+    var nome = formato === 'minusculo' ? MESES[i] : MESES[i].charAt(0).toUpperCase() + MESES[i].slice(1);
+    return nome + ' de ' + p[0];
+  }
+
+  function nomeCartao(c) { return c ? (c.apelido ? c.banco + ' ' + c.apelido : c.banco) : 'Cartão'; }
+
+  // ---------- dados (spec §3) ----------
+  // APP é o identificador gravado dentro do arquivo de dados (e do acesso.json, na v2). Ele NÃO acompanha
+  // o nome da tela ("Controle de gastos" desde a v1.2): se mudasse, normalizar() passaria a recusar os
+  // arquivos que já estão no GitHub.
+  var APP = 'organizador-faturas', VERSAO = 1;
+  var LIMITE_VALOR = 100000000; // R$ 1.000.000,00 por compra
+  var COLECOES = ['pessoas', 'cartoes', 'ajustesFatura', 'compras'];
+  var CORES = ['#6D3FD1', '#E8A33D', '#1F7A5A', '#D92D20', '#2F6FED', '#C2410C', '#0E7490', '#9D174D'];
+
+  function dadosIniciais() {
+    return { app: APP, versao: VERSAO, pessoas: [{ id: 'eu', nome: 'Eu', titular: true, ativo: true }], cartoes: [], ajustesFatura: [], compras: [] };
+  }
+
+  function chave(col, rec) { return col === 'ajustesFatura' ? rec.cartao + '|' + rec.competencia : rec.id; }
+  function indice(lista) { var r = {}; (lista || []).forEach(function (x) { r[x.id] = x; }); return r; }
+  function indiceAjustes(lista) { var r = {}; (lista || []).forEach(function (a) { r[a.cartao + '|' + a.competencia] = a; }); return r; }
+  function inteiroEntre(n, a, b) { return typeof n === 'number' && Math.floor(n) === n && n >= a && n <= b; }
+  function idOk(id) { return typeof id === 'string' && /^[\w-]{1,40}$/.test(id); }
+
+  // Divisão válida: partes de pessoas existentes, sem repetir, todas com o sinal do total e somando o total.
+  function divisaoValida(div, valor, pessoas) {
+    if (!div || typeof div !== 'object' || !Array.isArray(div.partes) || !div.partes.length) return false;
+    var vistos = {}, soma = 0;
+    for (var i = 0; i < div.partes.length; i++) {
+      var p = div.partes[i];
+      if (!p || !pessoas[p.pessoa] || vistos[p.pessoa] || !Number.isInteger(p.valor) || p.valor === 0) return false;
+      if ((p.valor < 0) !== (valor < 0)) return false;
+      vistos[p.pessoa] = true;
+      soma += p.valor;
+    }
+    return soma === valor;
+  }
+
+  // Lê o arquivo do GitHub de forma defensiva. Registro que não dá para ler não é apagado: fica em
+  // _ignorados e volta para o arquivo exatamente como estava. Campos desconhecidos são mantidos.
+  function normalizar(bruto) {
+    if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto) || bruto.app !== APP) {
+      return { dados: null, avisos: ['O arquivo encontrado não é do controle de gastos.'] };
+    }
+    if (typeof bruto.versao === 'number' && bruto.versao > VERSAO) {
+      return { dados: null, avisos: ['O arquivo foi gravado por uma versão mais nova do organizador. Abra com a versão mais nova.'] };
+    }
+    var dados = {};
+    Object.keys(bruto).forEach(function (k) { if (COLECOES.indexOf(k) < 0) dados[k] = bruto[k]; });
+    dados.app = APP;
+    dados.versao = VERSAO;
+    var ignorados = { pessoas: [], cartoes: [], ajustesFatura: [], compras: [] };
+    var reparados = 0;
+    function lista(col) { return Array.isArray(bruto[col]) ? bruto[col] : []; }
+
+    var vistos = {};
+    dados.pessoas = [];
+    lista('pessoas').forEach(function (p) {
+      var ok = p && typeof p === 'object' && idOk(p.id) && !vistos[p.id] && typeof p.nome === 'string' && p.nome.trim() && p.nome.length <= 60;
+      if (!ok) { ignorados.pessoas.push(p); return; }
+      vistos[p.id] = true;
+      dados.pessoas.push(Object.assign({}, p, { nome: p.nome.trim(), titular: p.id === 'eu', ativo: p.id === 'eu' || p.ativo !== false }));
+    });
+    if (!vistos.eu) dados.pessoas.unshift({ id: 'eu', nome: 'Eu', titular: true, ativo: true });
+    var pessoas = indice(dados.pessoas);
+
+    vistos = {};
+    dados.cartoes = [];
+    lista('cartoes').forEach(function (c) {
+      var ok = c && typeof c === 'object' && idOk(c.id) && !vistos[c.id] && typeof c.banco === 'string' && c.banco.trim() &&
+        c.banco.length <= 40 && inteiroEntre(c.diaFechamento, 1, 31) && inteiroEntre(c.diaVencimento, 1, 31);
+      if (!ok) { ignorados.cartoes.push(c); return; }
+      vistos[c.id] = true;
+      dados.cartoes.push(Object.assign({}, c, {
+        banco: c.banco.trim(),
+        apelido: typeof c.apelido === 'string' ? c.apelido.trim().slice(0, 40) : '',
+        noDiaDoFechamento: c.noDiaDoFechamento === 'atual' ? 'atual' : 'proxima',
+        sobraCentavo: c.sobraCentavo === 'ultima' ? 'ultima' : 'primeira',
+        cor: /^#[0-9a-fA-F]{6}$/.test(c.cor) ? c.cor : CORES[dados.cartoes.length % CORES.length],
+        ativo: c.ativo !== false
+      }));
+    });
+    var cartoes = indice(dados.cartoes);
+
+    vistos = {};
+    dados.ajustesFatura = [];
+    lista('ajustesFatura').forEach(function (a) {
+      var ok = a && typeof a === 'object' && cartoes[a.cartao] && compValida(a.competencia) &&
+        (a.fechamento === undefined || dataValida(a.fechamento)) && (a.vencimento === undefined || dataValida(a.vencimento)) &&
+        (a.fechamento || a.vencimento) && !vistos[a.cartao + '|' + a.competencia];
+      if (!ok) { ignorados.ajustesFatura.push(a); return; }
+      vistos[a.cartao + '|' + a.competencia] = true;
+      dados.ajustesFatura.push(Object.assign({}, a));
+    });
+
+    vistos = {};
+    dados.compras = [];
+    lista('compras').forEach(function (c) {
+      var ok = c && typeof c === 'object' && idOk(c.id) && !vistos[c.id] && cartoes[c.cartao] && dataValida(c.data) &&
+        typeof c.descricao === 'string' && c.descricao.trim() && c.descricao.length <= 120 &&
+        Number.isInteger(c.valor) && c.valor !== 0 && Math.abs(c.valor) <= LIMITE_VALOR &&
+        inteiroEntre(c.parcelas, 1, 48) && Math.abs(c.valor) >= c.parcelas &&
+        (c.deslocamento === undefined || inteiroEntre(c.deslocamento, -60, 60));
+      if (!ok) { ignorados.compras.push(c); return; }
+      vistos[c.id] = true;
+      var valida = divisaoValida(c.divisao, c.valor, pessoas);
+      if (!valida) reparados++;
+      dados.compras.push(Object.assign({}, c, {
+        descricao: c.descricao.trim(),
+        entrada: c.entrada === 'parcela' ? 'parcela' : 'total',
+        deslocamento: c.deslocamento || 0,
+        divisao: valida
+          ? { modo: c.divisao.modo === 'valor' ? 'valor' : 'igual', partes: c.divisao.partes.map(function (p) { return { pessoa: p.pessoa, valor: p.valor }; }) }
+          : { modo: 'igual', partes: [{ pessoa: 'eu', valor: c.valor }] }
+      }));
+    });
+
+    var avisos = [];
+    var n = COLECOES.reduce(function (s, col) { return s + ignorados[col].length; }, 0);
+    if (n) {
+      dados._ignorados = ignorados;
+      avisos.push(n === 1 ? '1 registro do arquivo não pôde ser lido e foi mantido no arquivo sem alteração.'
+        : n + ' registros do arquivo não puderam ser lidos e foram mantidos no arquivo sem alteração.');
+    }
+    if (reparados) {
+      avisos.push(reparados === 1 ? '1 lançamento tinha divisão inválida e ficou 100% seu.'
+        : reparados + ' lançamentos tinham divisão inválida e ficaram 100% seus.');
+    }
+    return { dados: dados, avisos: avisos };
+  }
+
+  // JSON com um registro por linha em cada lista: o histórico do GitHub mostra só o que mudou.
+  function serializar(dados) {
+    var topo = [
+      '  "app": ' + JSON.stringify(APP),
+      '  "versao": ' + VERSAO,
+      '  "atualizadoEm": ' + JSON.stringify(dados.atualizadoEm || '')
+    ];
+    Object.keys(dados).forEach(function (k) {
+      if (['app', 'versao', 'atualizadoEm', '_ignorados'].indexOf(k) < 0 && COLECOES.indexOf(k) < 0) {
+        topo.push('  ' + JSON.stringify(k) + ': ' + JSON.stringify(dados[k]));
+      }
+    });
+    COLECOES.forEach(function (col) {
+      var regs = (dados[col] || []).concat(dados._ignorados ? dados._ignorados[col] : []);
+      topo.push('  ' + JSON.stringify(col) + ': ' + (regs.length
+        ? '[\n' + regs.map(function (r) { return '    ' + JSON.stringify(r); }).join(',\n') + '\n  ]'
+        : '[]'));
+    });
+    return '{\n' + topo.join(',\n') + '\n}\n';
+  }
+
+  // Alteração = {t: 'set'|'del', col, id, rec}. 'set' troca o registro de mesma chave (ou acrescenta no
+  // fim) e 'del' tira; repetir a mesma lista dá o mesmo resultado. Não mexe no objeto recebido.
+  function aplicarOps(dados, ops) {
+    var r = {};
+    Object.keys(dados).forEach(function (k) { r[k] = dados[k]; });
+    COLECOES.forEach(function (col) { r[col] = (dados[col] || []).slice(); });
+    ops.forEach(function (op) {
+      var lista = r[op.col];
+      if (!lista) return;
+      var i = -1;
+      for (var j = 0; j < lista.length; j++) if (chave(op.col, lista[j]) === op.id) { i = j; break; }
+      if (op.t === 'set') { if (i >= 0) lista[i] = op.rec; else lista.push(op.rec); }
+      else if (op.t === 'del' && i >= 0) lista.splice(i, 1);
+    });
+    return r;
+  }
+
+  // Só a última alteração de cada registro importa ('set' grava o registro inteiro).
+  function compactarOps(ops) {
+    var ultima = {};
+    ops.forEach(function (op, i) { ultima[op.col + '\u0000' + op.id] = i; });
+    return ops.filter(function (op, i) { return ultima[op.col + '\u0000' + op.id] === i; });
+  }
+
+  function descreverOp(op, antes, cartoes) {
+    var existente = null;
+    (antes[op.col] || []).forEach(function (x) { if (chave(op.col, x) === op.id) existente = x; });
+    var rec = op.t === 'set' ? op.rec : existente;
+    if (op.col === 'compras') {
+      var base = rec ? rec.descricao + ' ' + fmtValor(rec.valor) + ' · ' + nomeCartao(cartoes[rec.cartao]) : op.id;
+      return (op.t === 'del' ? 'Exclusão: ' : existente ? 'Edição: ' : 'Lançamento: ') + base;
+    }
+    if (op.col === 'cartoes') return (op.t === 'del' ? 'Cartão excluído: ' : existente ? 'Cartão: ' : 'Cartão novo: ') + nomeCartao(rec);
+    if (op.col === 'pessoas') return (op.t === 'del' ? 'Pessoa excluída: ' : existente ? 'Pessoa: ' : 'Pessoa nova: ') + (rec ? rec.nome : op.id);
+    var p = op.id.split('|');
+    return (op.t === 'del' ? 'Datas da fatura voltaram ao padrão: ' : 'Datas da fatura: ') + nomeCartao(cartoes[p[0]]) + ' ' + nomeComp(p[1], 'curto');
+  }
+
+  function mensagemCommit(ops, antes) {
+    if (!ops.length) return 'Atualização do controle de gastos';
+    var cartoes = indice(antes.cartoes);
+    ops.forEach(function (op) { if (op.col === 'cartoes' && op.t === 'set') cartoes[op.id] = op.rec; });
+    var linhas = ops.map(function (op) { return descreverOp(op, antes, cartoes); });
+    if (linhas.length === 1) return linhas[0];
+    return linhas.length + ' alterações\n\n' + linhas.map(function (l) { return '- ' + l; }).join('\n');
+  }
+
+  function novoId(prefixo) {
+    var bytes = new Uint8Array(10);
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    var s = '';
+    for (var j = 0; j < bytes.length; j++) s += (bytes[j] % 36).toString(36);
+    return prefixo + '_' + s;
+  }
+
+  function validarCompra(c, dados) {
+    var erros = [];
+    var cartoes = indice(dados.cartoes), pessoas = indice(dados.pessoas);
+    var valorOk = Number.isInteger(c.valor) && c.valor !== 0;
+    if (!cartoes[c.cartao]) erros.push('Escolha o cartão.');
+    if (!dataValida(c.data)) erros.push('Data da compra inválida.');
+    if (!c.descricao || !String(c.descricao).trim()) erros.push('Preencha a descrição.');
+    else if (String(c.descricao).length > 120) erros.push('A descrição passa de 120 caracteres.');
+    if (!valorOk) erros.push('Informe um valor diferente de zero.');
+    else if (Math.abs(c.valor) > LIMITE_VALOR) erros.push('O valor passa de R$ 1.000.000,00.');
+    if (!inteiroEntre(c.parcelas, 1, 48)) erros.push('O número de parcelas vai de 1 a 48.');
+    else if (valorOk && Math.abs(c.valor) < c.parcelas) erros.push('Cada parcela precisa de pelo menos 1 centavo.');
+    if (valorOk && !divisaoValida(c.divisao, c.valor, pessoas)) erros.push('A divisão precisa somar o valor da compra, com cada parte diferente de zero.');
+    return erros;
+  }
+
+  function contarUso(dados, tipo, id) {
+    return dados.compras.filter(function (c) {
+      return tipo === 'cartao' ? c.cartao === id : c.divisao.partes.some(function (p) { return p.pessoa === id; });
+    }).length;
+  }
+
+  // ---------- totais (spec §5) ----------
+  function porDataDescricao(a, b) {
+    if (a.compra.data !== b.compra.data) return a.compra.data < b.compra.data ? -1 : 1;
+    var d = a.compra.descricao.localeCompare(b.compra.descricao, 'pt-BR');
+    return d || a.k - b.k;
+  }
+
+  function titularPrimeiro(a, b) {
+    return (b.pessoa.titular ? 1 : 0) - (a.pessoa.titular ? 1 : 0) || a.pessoa.nome.localeCompare(b.pessoa.nome, 'pt-BR');
+  }
+
+  function totaisPorPessoa(dados, itens, valorDe) {
+    var soma = {};
+    itens.forEach(function (i) { i.partes.forEach(function (p) { soma[p.pessoa] = (soma[p.pessoa] || 0) + valorDe(p); }); });
+    return dados.pessoas.filter(function (p) { return soma[p.id] !== undefined; })
+      .map(function (p) { return { pessoa: p, total: soma[p.id] }; }).sort(titularPrimeiro);
+  }
+
+  // Todas as parcelas de todas as compras (calcular uma vez por mudança nos dados).
+  function expandir(dados) {
+    var aj = indiceAjustes(dados.ajustesFatura), cartoes = indice(dados.cartoes), itens = [];
+    dados.compras.forEach(function (c) {
+      var cartao = cartoes[c.cartao];
+      if (!cartao) return;
+      parcelasDaCompra(c, cartao, aj).forEach(function (p) {
+        itens.push({ compra: c, cartao: cartao, k: p.k, n: p.n, comp: p.comp, valor: p.valor, partes: p.partes });
+      });
+    });
+    return itens;
+  }
+
+  // Mês (competência): cartões ativos (e arquivados com lançamento no mês), por vencimento; pessoas com
+  // lançamento no mês, o titular sempre e primeiro.
+  function resumoMes(dados, itens, comp, hoje) {
+    var aj = indiceAjustes(dados.ajustesFatura);
+    var doMes = itens.filter(function (i) { return i.comp === comp; });
+    var porCartao = {}, qtd = {};
+    doMes.forEach(function (i) {
+      porCartao[i.cartao.id] = (porCartao[i.cartao.id] || 0) + i.valor;
+      qtd[i.cartao.id] = (qtd[i.cartao.id] || 0) + 1;
+    });
+    var cartoes = dados.cartoes.filter(function (c) { return c.ativo || porCartao[c.id] !== undefined; }).map(function (c) {
+      var datas = datasFatura(c, comp, aj);
+      return { cartao: c, datas: datas, situacao: situacaoFatura(datas, hoje, c.noDiaDoFechamento), total: porCartao[c.id] || 0, quantidade: qtd[c.id] || 0 };
+    }).sort(function (a, b) {
+      if (a.datas.vencimento !== b.datas.vencimento) return a.datas.vencimento < b.datas.vencimento ? -1 : 1;
+      return nomeCartao(a.cartao).localeCompare(nomeCartao(b.cartao), 'pt-BR');
+    });
+    var pessoas = totaisPorPessoa(dados, doMes, function (p) { return p.valor; });
+    if (!pessoas.some(function (p) { return p.pessoa.titular; })) {
+      pessoas.unshift({ pessoa: dados.pessoas.filter(function (p) { return p.titular; })[0], total: 0 });
+    }
+    return { comp: comp, cartoes: cartoes, pessoas: pessoas, total: somar(doMes.map(function (i) { return i.valor; })) };
+  }
+
+  function itensDaFatura(dados, itens, cartaoId, comp) {
+    var cartao = indice(dados.cartoes)[cartaoId];
+    // Cartão excluído por outro aparelho enquanto a fatura estava aberta: a tela mostra "não encontrado".
+    if (!cartao) return { cartao: undefined, datas: null, itens: [], porPessoa: [], total: 0 };
+    var lista = itens.filter(function (i) { return i.cartao.id === cartaoId && i.comp === comp; }).sort(porDataDescricao);
+    return {
+      cartao: cartao,
+      datas: datasFatura(cartao, comp, indiceAjustes(dados.ajustesFatura)),
+      itens: lista,
+      porPessoa: totaisPorPessoa(dados, lista, function (p) { return p.valor; }),
+      total: somar(lista.map(function (i) { return i.valor; }))
+    };
+  }
+
+  function itensDaPessoa(dados, itens, pessoaId, comp) {
+    var lista = [];
+    itens.forEach(function (i) {
+      if (i.comp !== comp) return;
+      i.partes.forEach(function (p) { if (p.pessoa === pessoaId) lista.push(Object.assign({}, i, { valorPessoa: p.valor })); });
+    });
+    lista.sort(function (a, b) { return nomeCartao(a.cartao).localeCompare(nomeCartao(b.cartao), 'pt-BR') || porDataDescricao(a, b); });
+    return { pessoa: indice(dados.pessoas)[pessoaId], itens: lista, total: somar(lista.map(function (i) { return i.valorPessoa; })) };
+  }
+
+  // Parcelas já comprometidas a partir de um mês: meses contínuos até o último com lançamento.
+  function proximosMeses(dados, itens, desde) {
+    var futuros = itens.filter(function (i) { return i.comp >= desde; });
+    var porPessoa = {}, porCartao = {}, totalMes = {}, ultimo = null;
+    futuros.forEach(function (i) {
+      if (!ultimo || i.comp > ultimo) ultimo = i.comp;
+      totalMes[i.comp] = (totalMes[i.comp] || 0) + i.valor;
+      porCartao[i.cartao.id] = porCartao[i.cartao.id] || {};
+      porCartao[i.cartao.id][i.comp] = (porCartao[i.cartao.id][i.comp] || 0) + i.valor;
+      i.partes.forEach(function (p) {
+        porPessoa[p.pessoa] = porPessoa[p.pessoa] || {};
+        porPessoa[p.pessoa][i.comp] = (porPessoa[p.pessoa][i.comp] || 0) + p.valor;
+      });
+    });
+    var meses = [];
+    if (ultimo) for (var c = desde; c <= ultimo; c = somaMeses(c, 1)) meses.push(c);
+    return {
+      meses: meses, porPessoa: porPessoa, porCartao: porCartao, totalMes: totalMes,
+      pessoas: dados.pessoas.filter(function (p) { return porPessoa[p.id]; }).map(function (p) { return { pessoa: p }; }).sort(titularPrimeiro).map(function (x) { return x.pessoa; }),
+      cartoes: dados.cartoes.filter(function (c) { return porCartao[c.id]; })
+    };
+  }
+
+  // Mês do próximo vencimento (hoje ou depois) entre os cartões ativos; sem cartão, o mês de hoje.
+  function mesInicial(dados, hoje) {
+    var aj = indiceAjustes(dados.ajustesFatura), melhor = null;
+    dados.cartoes.forEach(function (c) {
+      if (!c.ativo) return;
+      var comp = somaMeses(compDaData(hoje), -1);
+      for (var i = 0; i < 4; i++, comp = somaMeses(comp, 1)) {
+        var v = datasFatura(c, comp, aj).vencimento;
+        if (v >= hoje) { if (!melhor || v < melhor.v) melhor = { v: v, comp: comp }; break; }
+      }
+    });
+    return melhor ? melhor.comp : compDaData(hoje);
+  }
+
+  // ---------- exportação (spec §8) ----------
+  function textoResumoPessoa(nome, comp, itensPessoa, total) {
+    var linhas = ['*' + nome + ' — faturas de ' + nomeComp(comp, 'minusculo') + '*'];
+    itensPessoa.forEach(function (i) {
+      linhas.push(nomeCartao(i.cartao) + ' · ' + i.compra.descricao + (i.n > 1 ? ' (' + i.k + '/' + i.n + ')' : '') + ': ' + fmtValor(i.valorPessoa));
+    });
+    linhas.push('*Total: ' + fmtValor(total) + '*');
+    return linhas.join('\n');
+  }
+
+  // Confirmação mandada ao chat do Telegram depois de lançar pelo formulário rápido (spec v2 §4).
+  // Parcelas iguais: "3x de R$ 100,00 (total …)"; com centavo de sobra, só o total.
+  function textoConfirmacao(compra, dados) {
+    var cartao = indice(dados.cartoes)[compra.cartao];
+    var pessoas = indice(dados.pessoas);
+    var n = compra.parcelas;
+    var valor = fmtValor(compra.valor) + ' à vista', fatura = '';
+    if (cartao) {
+      var ps = parcelasDaCompra(compra, cartao, indiceAjustes(dados.ajustesFatura));
+      if (n > 1) {
+        var iguais = ps.every(function (p) { return p.valor === ps[0].valor; });
+        valor = n + 'x' + (iguais ? ' de ' + fmtValor(ps[0].valor) : '') + ' (total ' + fmtValor(compra.valor) + ')';
+      }
+      fatura = (n > 1 ? '1ª parcela na fatura de ' : 'fatura de ') + nomeComp(ps[0].comp, 'curto');
+    }
+    var partes = (compra.divisao && compra.divisao.partes) || [];
+    var nome = function (id) { return pessoas[id] ? pessoas[id].nome : '?'; };
+    var quem = partes.length === 1 ? nome(partes[0].pessoa)
+      : partes.map(function (p) { return nome(p.pessoa) + ' ' + fmtValor(p.valor); }).join(' + ');
+    return [compra.descricao, valor, nomeCartao(cartao), quem, fatura].filter(Boolean).join(' · ');
+  }
+
+  // Texto que começa com = + - @ vira texto ('), senão o Excel executaria uma fórmula ao abrir.
+  function textoCSV(s) {
+    s = String(s === null || s === undefined ? '' : s);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function numCSV(c) { var a = Math.abs(c); return (c < 0 ? '-' : '') + Math.floor(a / 100) + ',' + dois(a % 100); }
+
+  // Uma linha por item das faturas do mês; uma coluna por pessoa. Parcela como "1 de 3", porque o Excel
+  // em português transforma "1/3" em data.
+  function gerarCSV(dados, itens, comp) {
+    var aj = indiceAjustes(dados.ajustesFatura);
+    var doMes = itens.filter(function (i) { return i.comp === comp; });
+    var venc = {};
+    dados.cartoes.forEach(function (c) { venc[c.id] = datasFatura(c, comp, aj).vencimento; });
+    doMes.sort(function (a, b) {
+      if (venc[a.cartao.id] !== venc[b.cartao.id]) return venc[a.cartao.id] < venc[b.cartao.id] ? -1 : 1;
+      return nomeCartao(a.cartao).localeCompare(nomeCartao(b.cartao), 'pt-BR') || porDataDescricao(a, b);
+    });
+    var pessoas = totaisPorPessoa(dados, doMes, function (p) { return p.valor; }).map(function (x) { return x.pessoa; });
+    var linhas = [['Vencimento', 'Cartão', 'Data', 'Descrição', 'Parcela', 'Valor'].concat(pessoas.map(function (p) { return textoCSV(p.nome); })).join(';')];
+    doMes.forEach(function (i) {
+      var parte = {};
+      i.partes.forEach(function (p) { parte[p.pessoa] = p.valor; });
+      linhas.push([fmtData(venc[i.cartao.id]), textoCSV(nomeCartao(i.cartao)), fmtData(i.compra.data), textoCSV(i.compra.descricao),
+        i.n > 1 ? i.k + ' de ' + i.n : '', numCSV(i.valor)]
+        .concat(pessoas.map(function (p) { return parte[p.id] === undefined ? '' : numCSV(parte[p.id]); })).join(';'));
+    });
+    return '﻿' + linhas.join('\r\n');
+  }
+
+  return {
+    ultimoDia: ultimoDia, somaMeses: somaMeses, difMeses: difMeses, compDaData: compDaData,
+    dataValida: dataValida, compValida: compValida,
+    datasFatura: datasFatura, competenciaDaCompra: competenciaDaCompra, situacaoFatura: situacaoFatura,
+    validarAjuste: validarAjuste, fmtData: fmtData,
+    valoresParcelas: valoresParcelas, partesIguais: partesIguais, alocarDivisao: alocarDivisao,
+    parcelasDaCompra: parcelasDaCompra,
+    parseValor: parseValor, fmtNum: fmtNum, fmtValor: fmtValor, fmtDataCurta: fmtDataCurta, nomeComp: nomeComp,
+    nomeCartao: nomeCartao, APP: APP, VERSAO: VERSAO, LIMITE_VALOR: LIMITE_VALOR, CORES: CORES,
+    dadosIniciais: dadosIniciais, chave: chave, indice: indice, indiceAjustes: indiceAjustes, divisaoValida: divisaoValida,
+    normalizar: normalizar, serializar: serializar, aplicarOps: aplicarOps, compactarOps: compactarOps,
+    mensagemCommit: mensagemCommit, novoId: novoId, validarCompra: validarCompra, contarUso: contarUso,
+    expandir: expandir, resumoMes: resumoMes, itensDaFatura: itensDaFatura, itensDaPessoa: itensDaPessoa,
+    proximosMeses: proximosMeses, mesInicial: mesInicial, textoResumoPessoa: textoResumoPessoa,
+    textoCSV: textoCSV, gerarCSV: gerarCSV, textoConfirmacao: textoConfirmacao
+  };
+});
+
+/* Acesso v2 — prova da senha, calculada no aparelho (spec v2 §3).
+   A senha nunca sai do aparelho: ele manda ao serviço só a prova, PBKDF2-SHA-256(senha, sal, 1 milhão de
+   iterações). O serviço guarda o SHA-256 da prova e só compara. A conta pesada fica no aparelho porque o
+   plano grátis do Cloudflare dá 10 ms de CPU por pedido, e quem tentar adivinhar a senha paga 1 milhão de
+   iterações por tentativa.
+   UMD: module.exports no Node (testes), globalThis.Acesso no navegador. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Acesso = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var ITERACOES = 1000000;
+  var SENHA_MINIMA = 12;
+
+  function disponivel() { return typeof crypto !== 'undefined' && !!crypto.subtle && !!crypto.getRandomValues; }
+
+  function paraB64(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function deB64(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function validarSenha(senha) {
+    return typeof senha === 'string' && senha.trim().length >= SENHA_MINIMA ? null
+      : 'A senha precisa ter pelo menos ' + SENHA_MINIMA + ' caracteres. Use uma frase de 4 palavras que só você conheça.';
+  }
+
+  function novoSal() { return paraB64(crypto.getRandomValues(new Uint8Array(16))); }
+
+  // A senha vai como foi digitada (sem tirar espaços), em UTF-8.
+  function prova(senha, sal, iteracoes) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits'])
+      .then(function (chave) {
+        return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(sal), iterations: iteracoes || ITERACOES }, chave, 256);
+      })
+      .then(function (bits) { return paraB64(new Uint8Array(bits)); });
+  }
+
+  return { ITERACOES: ITERACOES, SENHA_MINIMA: SENHA_MINIMA, disponivel: disponivel, validarSenha: validarSenha, novoSal: novoSal, prova: prova };
+});
+
+/* Api v2 — cliente do serviço do Cloudflare, usado pela página (spec v2 §5).
+   O token do GitHub não passa mais pelo navegador: a página fala só com o serviço, com uma sessão
+   (token assinado pelo serviço) que fica na memória, ou no armazenamento do aparelho se o usuário
+   marcar "Lembrar neste aparelho" (quem guarda é o app.js, não este módulo).
+   arquivo() tem a mesma forma do GitHubArquivo da v1 (ler/gravar), para a fila de gravação continuar igual.
+   Erros: Error com .tipo (rede, sessao, senha, telegram, usuario, conflito, sem-senha, limite, token,
+   acesso, permissao, configuracao, pedido, outro) e .status.
+   UMD: module.exports no Node (testes), globalThis.Api no navegador. fetch injetável. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Api = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var TIPOS = { 'github-token': 'token', 'github-acesso': 'acesso', 'github-permissao': 'permissao' };
+  var CONHECIDOS = ['sessao', 'senha', 'telegram', 'usuario', 'conflito', 'sem-senha', 'limite', 'rede', 'configuracao', 'pedido'];
+
+  function paraBase64(texto) {
+    var bytes = new TextEncoder().encode(texto), bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function deBase64(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  function erro(tipo, mensagem, status) {
+    var e = new Error(mensagem);
+    e.tipo = tipo;
+    e.status = status || 0;
+    return e;
+  }
+
+  function criar(opcoes) {
+    var base = String(opcoes.base).replace(/\/+$/, '');
+    var chamar = opcoes.fetch || (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : null);
+    var token = null;
+
+    function pedir(metodo, caminho, corpo, semSessao) {
+      var cab = {};
+      if (token && !semSessao) cab.Authorization = 'Bearer ' + token;
+      if (corpo !== undefined) cab['Content-Type'] = 'application/json';
+      return Promise.resolve().then(function () {
+        return chamar(base + caminho, { method: metodo, headers: cab, body: corpo === undefined ? undefined : JSON.stringify(corpo), cache: 'no-store' });
+      }).then(null, function () { throw erro('rede', 'Sem conexão com o serviço do Cloudflare.'); })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            var j = null;
+            try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+            if (r.ok) return j || {};
+            var codigo = j && j.erro;
+            var tipo = TIPOS[codigo] || (CONHECIDOS.indexOf(codigo) >= 0 ? codigo : r.status === 429 ? 'limite' : 'outro');
+            throw erro(tipo, (j && j.mensagem) || 'O serviço respondeu com erro (' + r.status + ').', r.status);
+          });
+        });
+    }
+    function guardar(s) { if (s && s.token) token = s.token; return s; }
+
+    return {
+      usarToken: function (t) { token = t || null; },
+      token: function () { return token; },
+      config: function () { return pedir('GET', '/api/v1/config', undefined, true); },
+      entrarTelegram: function (initData) { return pedir('POST', '/api/v1/sessao', { telegram: initData }, true).then(guardar); },
+      entrarSenha: function (prova, lembrar) { return pedir('POST', '/api/v1/sessao', { prova: prova, lembrar: !!lembrar }, true).then(guardar); },
+      sessao: function () { return pedir('GET', '/api/v1/sessao'); },
+      avisar: function (compra, texto) { return pedir('POST', '/api/v1/avisar', { compra: compra, texto: texto }); },
+      criarSenha: function (sal, it, prova) { return pedir('PUT', '/api/v1/acesso/senha', { sal: sal, it: it, prova: prova }).then(guardar); },
+      sairDeTodos: function () { return pedir('POST', '/api/v1/acesso/sair-todos', {}); },
+      arquivo: function () {
+        return {
+          // {texto, sha}, ou null se o arquivo ainda não existe.
+          ler: function () {
+            return pedir('GET', '/api/v1/dados').then(function (j) {
+              if (typeof j.conteudo === 'string') return { texto: deBase64(j.conteudo), sha: j.sha };
+              if (typeof j.texto === 'string') return { texto: j.texto, sha: j.sha };
+              return null;
+            });
+          },
+          // sha = versão que está sendo substituída (null cria o arquivo). Devolve o sha novo.
+          gravar: function (texto, sha, mensagem) {
+            return pedir('PUT', '/api/v1/dados', { conteudo: paraBase64(texto), sha: sha || null, mensagem: mensagem }).then(function (j) { return { sha: j.sha }; });
+          }
+        };
+      }
+    };
+  }
+
+  return { criar: criar, paraBase64: paraBase64, deBase64: deBase64 };
+});
+
+/* Tela do Controle de gastos v2.0 (publicada no GitHub Pages; os dados passam pelo serviço do Cloudflare).
+   Depende de window.Nucleo, window.Acesso e window.Api.
+   Entrada: dentro do Telegram (o próprio Telegram confirma quem é) ou com a senha, conferida pelo serviço.
+   Nada fica no computador: nenhum localStorage, sessionStorage, IndexedDB ou cookie, a não ser a sessão
+   quando o usuário marca "Lembrar neste aparelho". O token do GitHub não passa mais pela página.
+   Regras: texto do usuário só por textContent/value (nunca innerHTML); sem alert/confirm/prompt
+   (confirmação na própria página); toda alteração vira uma operação (set/del) aplicada na hora na tela
+   e gravada em lote, ~1,5 s depois da última. */
+(function () {
+  'use strict';
+  var N = window.Nucleo;
+  var A = window.Acesso;
+  var Api = window.Api;
+
+  var S = {
+    fase: 'carregando',            // carregando | sem-config | primeiro-acesso | entrar | telegram-negado | erro | app
+    api: null, conf: null,         // cliente do serviço; conf = {bot, senha: {existe, sal, it}}
+    sessao: null, gh: null,        // sessao = {origem, expira, lembrado, dados}; gh = arquivo de dados (ler/gravar)
+    tg: null, acao: null, inicio: null, rapidoAberto: false, esperas: [], proxVisao: 'pessoa',
+    base: null, sha: null,         // última versão confirmada no GitHub
+    pendentes: [], emVoo: null,    // alterações ainda não confirmadas (emVoo = lote sendo gravado), só na memória
+    dados: null, itens: [], idx: null,
+    avisos: [],
+    comp: null, aba: 'mes', sub: null,
+    filtro: { texto: '', cartao: '', pessoa: '' }, limite: 100,
+    erroGravacao: null, ultimoSalvo: null, timer: null, retry: null,
+    mensagemEntrar: '', erroCarga: null, repetir: null, ultimoCartao: null, ocupado: false
+  };
+
+  // ---------- DOM ----------
+  function $(sel, raiz) { return (raiz || document).querySelector(sel); }
+  function el(tag, props, filhos) {
+    var e = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'text') e.textContent = v;
+        else if (k === 'value') e.value = v;
+        else if (k === 'checked') e.checked = true;
+        else if (k === 'selected') e.selected = true;
+        else e.setAttribute(k, v === true ? '' : v);
+      });
+    }
+    (filhos || []).forEach(function (f) {
+      if (f === null || f === undefined || f === false) return;
+      e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f);
+    });
+    return e;
+  }
+  function limpar(no) { no.textContent = ''; return no; }
+  function botao(texto, acao, extra) {
+    return el('button', Object.assign({ type: 'button', 'class': 'btn', 'data-acao': acao, text: texto }, extra || {}));
+  }
+  function campo(rotulo, controle, ajuda) {
+    return el('label', { 'class': 'campo' }, [el('span', { text: rotulo }), controle, ajuda ? el('span', { 'class': 'ajuda', text: ajuda }) : null]);
+  }
+  function opcaoRadio(nome, valor, rotulo, marcado) {
+    return el('label', { 'class': 'opcao' }, [el('input', { type: 'radio', name: nome, value: valor, checked: !!marcado }), el('span', { text: rotulo })]);
+  }
+  function radioValor(raiz, nome) { var r = raiz.querySelector('input[name="' + nome + '"]:checked'); return r ? r.value : null; }
+  function vazio(texto, acao) { return el('div', { 'class': 'vazio' }, [el('p', { text: texto, style: 'margin:0' }), acao || null]); }
+  function quadro(titulo, sub, botoes, filhos) {
+    return el('section', { 'class': 'quadro' }, [
+      el('div', { 'class': 'quadro-cab' }, [
+        el('div', { 'class': 'titulos' }, [typeof titulo === 'string' ? el('h2', { text: titulo }) : titulo, sub ? el('span', { 'class': 'sub', text: sub }) : null]),
+        botoes && botoes.length ? el('div', { 'class': 'botoes' }, botoes) : null
+      ])
+    ].concat(filhos || []));
+  }
+
+  // ---------- datas e textos ----------
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function hoje() { var d = new Date(); return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate()); }
+  function agoraISO() { return new Date().toISOString(); }
+  function hora(d) { return dois(d.getHours()) + ':' + dois(d.getMinutes()); }
+  function semAcento(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function nomePessoa(id) { var p = S.idx.pessoas[id]; return p ? p.nome : '?'; }
+  function textoDivisao(partes) {
+    if (partes.length === 1) return nomePessoa(partes[0].pessoa);
+    return partes.map(function (p) { return nomePessoa(p.pessoa) + ' ' + N.fmtNum(p.valor); }).join(' · ');
+  }
+  function textoParcela(i) { return i.n > 1 ? i.k + '/' + i.n : 'à vista'; }
+  function ativosPrimeiro(lista) { return lista.filter(function (x) { return x.ativo; }).concat(lista.filter(function (x) { return !x.ativo; })); }
+
+  // ---------- dados e gravação ----------
+  function todasPendentes() { return N.compactarOps((S.emVoo || []).concat(S.pendentes)); }
+  function recalcular() {
+    S.dados = N.aplicarOps(S.base, todasPendentes());
+    S.itens = N.expandir(S.dados);
+    S.idx = { cartoes: N.indice(S.dados.cartoes), pessoas: N.indice(S.dados.pessoas), ajustes: N.indiceAjustes(S.dados.ajustesFatura) };
+  }
+  // Alteração ainda não confirmada fica só na memória da aba (nada no computador); fechar a aba antes
+  // de gravar perde a alteração, por isso o navegador pergunta antes de sair (beforeunload).
+  function registrar(ops) {
+    S.pendentes = N.compactarOps(S.pendentes.concat(ops));
+    recalcular();
+    render();
+    agendarGravacao(1500);
+  }
+  function agendarGravacao(ms) { clearTimeout(S.timer); S.timer = setTimeout(gravar, ms); renderEstado(); }
+
+  function erroArquivo(msg) { var e = new Error(msg); e.tipo = 'arquivo'; return e; }
+  function lerTexto(texto) {
+    var bruto;
+    try { bruto = JSON.parse(texto); }
+    catch (e) { throw erroArquivo('O arquivo de dados no GitHub não é um JSON válido. Restaure uma versão anterior pelo histórico do arquivo no GitHub.'); }
+    var r = N.normalizar(bruto);
+    if (!r.dados) throw erroArquivo(r.avisos[0]);
+    return r;
+  }
+  function novoArquivo() { var d = N.dadosIniciais(); d.atualizadoEm = agoraISO(); return d; }
+
+  // Espera tudo o que está pendente chegar ao GitHub (o formulário rápido do Telegram só fecha depois).
+  function gravarAgora() {
+    return new Promise(function (ok, falha) {
+      S.esperas.push({ ok: ok, falha: falha });
+      gravar();
+    });
+  }
+  function liberarEsperas(erro) {
+    var lista = S.esperas;
+    S.esperas = [];
+    lista.forEach(function (w) { if (erro) w.falha(erro); else w.ok(); });
+  }
+
+  // Grava o lote pendente. Conflito (outro aparelho gravou antes): relê o arquivo, reaplica as
+  // alterações registro a registro e tenta de novo. Falha: o lote volta para as pendências.
+  function gravar() {
+    clearTimeout(S.timer);
+    clearTimeout(S.retry);
+    if (S.emVoo || !S.gh || S.fase !== 'app') return;
+    if (!S.pendentes.length) { liberarEsperas(null); return; }
+    var lote = S.emVoo = S.pendentes;
+    S.pendentes = [];
+    S.erroGravacao = null;
+    renderEstado();
+    var tentativas = 0;
+    function tentar() {
+      var novo = N.aplicarOps(S.base, lote);
+      novo.atualizadoEm = agoraISO();
+      return S.gh.gravar(N.serializar(novo), S.sha, N.mensagemCommit(lote, S.base)).then(function (r) {
+        S.base = novo;
+        S.sha = r.sha;
+      }, function (e) {
+        if (e.tipo !== 'conflito' || ++tentativas > 3) throw e;
+        return S.gh.ler().then(function (atual) {
+          if (!atual) { S.base = novoArquivo(); S.sha = null; }
+          else { var r = lerTexto(atual.texto); S.base = r.dados; S.sha = atual.sha; mostrarAvisos(r.avisos); }
+          return tentar();
+        });
+      });
+    }
+    tentar().then(function () {
+      S.emVoo = null;
+      S.ultimoSalvo = new Date();
+    }, function (e) {
+      S.pendentes = N.compactarOps(lote.concat(S.pendentes));
+      S.emVoo = null;
+      S.erroGravacao = e;
+      if (['rede', 'limite', 'outro', 'conflito'].indexOf(e.tipo) >= 0) S.retry = setTimeout(gravar, 30000);
+      liberarEsperas(e);
+    }).then(function () {
+      recalcular();
+      render();
+      if (S.pendentes.length && !S.erroGravacao) agendarGravacao(400);
+      else if (!S.pendentes.length && !S.erroGravacao) liberarEsperas(null);
+      // Sessão encerrada no Telegram: entra de novo sozinho (os dados de abertura valem 24 h).
+      if (S.erroGravacao && S.erroGravacao.tipo === 'sessao' && S.tg) aposSessaoEncerrada();
+    });
+  }
+
+  function renderEstado() {
+    var s = $('#estado-gravacao');
+    if (!s || S.fase !== 'app') return;
+    limpar(s);
+    var n = todasPendentes().length, estado, texto;
+    if (S.emVoo) { estado = 'salvando'; texto = 'Salvando no GitHub…'; }
+    else if (S.erroGravacao) {
+      estado = 'erro';
+      texto = (n === 1 ? '1 alteração não salva' : n + ' alterações não salvas') + ' — ' + mensagemErro(S.erroGravacao);
+    } else if (n) { estado = 'pendente'; texto = n === 1 ? '1 alteração a salvar…' : n + ' alterações a salvar…'; }
+    else { estado = 'salvo'; texto = S.ultimoSalvo ? 'Salvo no GitHub às ' + hora(S.ultimoSalvo) : 'Tudo salvo no GitHub'; }
+    s.setAttribute('data-estado', estado);
+    s.appendChild(el('span', { 'class': 'estado-ponto', 'aria-hidden': 'true' }));
+    s.appendChild(el('span', { text: texto }));
+    if (estado === 'erro') {
+      var entrarDeNovo = S.erroGravacao.tipo === 'sessao';
+      s.appendChild(botao(entrarDeNovo ? 'Entrar de novo' : 'Tentar agora', entrarDeNovo ? 'entrar-de-novo' : 'tentar-gravar', { 'class': 'btn btn-mini' }));
+    }
+    // No Telegram, fechar a janela com alteração pendente pede confirmação (fora dele, é o beforeunload).
+    if (S.tg && S.tg.app && (n > 0) !== S.tg.confirmando) {
+      S.tg.confirmando = n > 0;
+      try { if (n > 0) S.tg.app.enableClosingConfirmation(); else S.tg.app.disableClosingConfirmation(); } catch (e) { /* Telegram antigo */ }
+    }
+  }
+
+  // As mensagens do serviço já dizem o que fazer (por exemplo, "token do GitHub guardado no Cloudflare").
+  function mensagemErro(e) { return (e && e.message) || 'Erro inesperado.'; }
+
+  // ---------- fases: configuração, Telegram, senha, carregar, erro, sair ----------
+  // "Lembrar neste aparelho" é a única coisa que a página guarda, e só quando o usuário marca.
+  var CHAVE_LEMBRAR = 'controle-gastos.sessao';
+  function lerLembrado() { try { return localStorage.getItem(CHAVE_LEMBRAR); } catch (e) { return null; } }
+  function guardarLembrado(t) { try { localStorage.setItem(CHAVE_LEMBRAR, t); } catch (e) { /* sem armazenamento: vale só nesta aba */ } }
+  function esquecerLembrado() { try { localStorage.removeItem(CHAVE_LEMBRAR); } catch (e) { /* idem */ } }
+  function erroTipo(tipo, msg) { var e = new Error(msg); e.tipo = tipo; return e; }
+
+  // Dentro do Telegram a página abre com os dados de abertura no endereço (#tgWebAppData=…). Só nesse caso
+  // o script oficial do Telegram é carregado: fora dele, a página não depende do telegram.org.
+  function lerTelegram() {
+    var dados = null;
+    try { dados = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData'); } catch (e) { dados = null; }
+    if (!dados) return null;
+    var tg = { initData: dados, app: null, confirmando: false };
+    tg.pronto = carregarScript('https://telegram.org/js/telegram-web-app.js').then(function () {
+      var w = window.Telegram && window.Telegram.WebApp;
+      if (!w) return;
+      tg.app = w;
+      if (w.initData) tg.initData = w.initData;
+      try { w.ready(); w.expand(); } catch (e) { /* Telegram antigo */ }
+    }, function () { /* sem o script: entra do mesmo jeito; só não fecha sozinho nem confirma a saída */ });
+    // Os dados de abertura ficam no endereço de propósito: se a página for recarregada dentro do Telegram,
+    // é por eles que ela sabe que continua no Telegram (tirá-los fazia a página pedir a senha). Eles só
+    // existem na janela do Telegram e o serviço os recusa depois de 24 h.
+    return tg;
+  }
+  function carregarScript(src) {
+    return new Promise(function (ok, falha) {
+      var s = document.createElement('script');
+      var t = setTimeout(falha, 8000);
+      s.src = src;
+      s.onload = function () { clearTimeout(t); ok(); };
+      s.onerror = function () { clearTimeout(t); falha(); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function iniciar() {
+    try { S.acao = new URLSearchParams(location.search).get('acao'); } catch (e) { S.acao = null; }
+    // lancar.html (o atalho "Lançar" da tela de início) é esta mesma página com controle-inicio="lancar".
+    var inicio = document.querySelector('meta[name="controle-inicio"]');
+    S.inicio = (inicio && inicio.content) || null;
+    if (!S.acao) S.acao = S.inicio;
+    S.tg = lerTelegram();
+    if (!A.disponivel()) {
+      S.fase = 'erro';
+      S.erroCarga = erroTipo('navegador', 'Este navegador não tem a criptografia de que o controle precisa. Use o Chrome, o Edge ou o Safari atualizados.');
+      render();
+      return;
+    }
+    carregarConfig();
+  }
+
+  // O config.json, publicado ao lado da página, diz onde está o serviço do Cloudflare.
+  function carregarConfig() {
+    S.repetir = carregarConfig;
+    S.fase = 'carregando';
+    render();
+    fetch('config.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw erroTipo('outro', 'O site respondeu com erro (' + r.status + ') ao buscar o config.json.');
+      return r.json().then(null, function () { throw erroTipo('outro', 'O config.json não é um JSON válido.'); });
+    }, function () { throw erroTipo('rede', 'Sem conexão com a internet.'); }).then(function (c) {
+      if (!c) { S.fase = 'sem-config'; render(); return null; }
+      if (!c.api || !/^https:\/\/[^\s/?#]+/.test(String(c.api))) throw erroTipo('outro', 'O config.json não tem o endereço do serviço (campo "api").');
+      S.api = Api.criar({ base: c.api });
+      return (S.tg ? S.tg.pronto : Promise.resolve()).then(function () { return S.api.config(); }).then(function (conf) {
+        S.conf = conf;
+        if (S.tg) return entrarPeloTelegram();
+        var lembrado = lerLembrado();
+        if (!lembrado) { irParaEntrar(''); return null; }
+        S.api.usarToken(lembrado);
+        return S.api.sessao().then(function (s) { S.sessao = s; return carregarDados(); }, function (e) {
+          if (e.tipo !== 'sessao') throw e;
+          esquecerLembrado();
+          S.api.usarToken(null);
+          irParaEntrar('');
+        });
+      });
+    }).then(null, function (e) { S.fase = 'erro'; S.erroCarga = e; render(); });
+  }
+
+  function entrarPeloTelegram() {
+    S.fase = 'carregando';
+    render();
+    return S.api.entrarTelegram(S.tg.initData).then(function (s) { S.sessao = s; return carregarDados(); }, function (e) {
+      if (e.tipo === 'usuario' || e.tipo === 'telegram') { S.fase = 'telegram-negado'; S.erroCarga = e; render(); return null; }
+      throw e;
+    });
+  }
+
+  function irParaEntrar(mensagem) {
+    clearTimeout(S.timer);
+    clearTimeout(S.retry);
+    S.fase = S.conf && S.conf.senha && S.conf.senha.existe ? 'entrar' : 'primeiro-acesso';
+    S.mensagemEntrar = mensagem || '';
+    render();
+  }
+
+  // A sessão acabou (venceu, a senha foi trocada ou alguém usou "sair de todos"): o que não foi salvo
+  // continua na memória e é gravado depois de entrar de novo. No Telegram, entra de novo sozinho.
+  function aposSessaoEncerrada(mensagem) {
+    esquecerLembrado();
+    if (S.api) S.api.usarToken(null);
+    S.sessao = null;
+    if (S.tg) { entrarPeloTelegram().then(null, function (e) { S.fase = 'erro'; S.erroCarga = e; render(); }); return; }
+    irParaEntrar(mensagem || 'A sessão terminou. Entre de novo; o que ainda não foi salvo continua aqui.');
+  }
+
+  function ocupar(form, texto) {
+    S.ocupado = true;
+    var b = form.querySelector('button[type="submit"]');
+    b.disabled = true;
+    b.setAttribute('data-texto', b.textContent);
+    b.textContent = texto;
+  }
+  function desocupar(form) {
+    S.ocupado = false;
+    var b = form.querySelector('button[type="submit"]');
+    b.disabled = false;
+    b.textContent = b.getAttribute('data-texto') || b.textContent;
+  }
+
+  function linkBot(texto) {
+    return S.conf && S.conf.bot ? el('a', { 'class': 'btn', href: 'https://t.me/' + encodeURIComponent(S.conf.bot), target: '_blank', rel: 'noopener noreferrer', text: texto }) : null;
+  }
+
+  function telaSemConfig() {
+    return el('section', { 'data-tela': 'sem-config', 'class': 'entrada' }, [el('div', { 'class': 'cartao-entrada' }, [
+      el('h2', { text: 'Falta ligar a página ao serviço' }),
+      el('p', { text: 'Abra o endereço /configurar do serviço no Cloudflare (https://controle-gastos.<sua conta>.workers.dev/configurar) e use o botão "Criar o config.json no GitHub".' }),
+      el('p', { 'class': 'suave', text: 'Depois do Commit, o GitHub leva 1 ou 2 minutos para publicar. Então clique em Tentar de novo.' }),
+      el('div', { 'class': 'botoes' }, [botao('Tentar de novo', 'recarregar-config', { 'class': 'btn btn-primario' })])
+    ])]);
+  }
+
+  function telaPrimeiroAcesso() {
+    return el('section', { 'data-tela': 'primeiro-acesso', 'class': 'entrada' }, [el('div', { 'class': 'cartao-entrada' }, [
+      el('h2', { text: 'Crie a senha pelo Telegram' }),
+      el('p', { text: 'Para abrir o controle aqui, fora do Telegram, é preciso uma senha. Ela é criada pelo Telegram, onde o próprio Telegram confirma que é você:' }),
+      el('ol', { 'class': 'passos' }, [
+        el('li', { text: 'No Telegram, abra o bot e toque em 📊 Abrir controle.' }),
+        el('li', { text: 'Vá em Cadastros → Acesso e dados → Criar a senha.' }),
+        el('li', { text: 'Volte aqui e clique em Já criei.' })
+      ]),
+      el('div', { 'class': 'botoes' }, [linkBot('Abrir o bot no Telegram'), botao('Já criei', 'recarregar-config', { 'class': 'btn btn-primario' })])
+    ])]);
+  }
+
+  function telaEntrar() {
+    var form = el('form', { id: 'form-entrar', 'class': 'cartao-entrada', novalidate: true, autocomplete: 'off' }, [
+      el('h2', { text: 'Entrar' }),
+      S.mensagemEntrar ? el('p', { 'class': 'aviso-entrada', role: 'status', text: S.mensagemEntrar }) : null,
+      campo('Senha', el('input', { id: 'e-senha', 'class': 'in', type: 'password', autocomplete: 'current-password' })),
+      el('label', { 'class': 'marcar' }, [el('input', { id: 'e-lembrar', type: 'checkbox' }),
+        el('span', { text: 'Lembrar neste aparelho por 90 dias (marque só no seu celular)' })]),
+      el('p', { id: 'e-erro', 'class': 'erro', role: 'alert' }),
+      el('p', { 'class': 'suave', text: 'Sem marcar, nada fica guardado neste computador. A senha é criada e trocada pelo Telegram.' }),
+      el('div', { 'class': 'botoes' }, [linkBot('Abrir pelo Telegram'), el('button', { type: 'submit', 'class': 'btn btn-primario', text: 'Entrar' })])
+    ]);
+    form.addEventListener('submit', onEntrar);
+    return el('section', { 'data-tela': 'entrar', 'class': 'entrada' }, [form]);
+  }
+
+  // A senha não sai do aparelho: ele calcula a prova (PBKDF2, 1 milhão de iterações) e manda só ela.
+  function onEntrar(ev) {
+    ev.preventDefault();
+    if (S.ocupado) return;
+    var form = ev.target;
+    var senha = $('#e-senha').value, lembrar = $('#e-lembrar').checked, erroEl = $('#e-erro');
+    erroEl.textContent = '';
+    if (!senha) { erroEl.textContent = 'Digite a senha.'; return; }
+    ocupar(form, 'Conferindo…');
+    S.api.config().then(function (conf) {
+      S.conf = conf;
+      if (!conf.senha.existe) { desocupar(form); irParaEntrar(''); return null; }
+      return A.prova(senha, conf.senha.sal, conf.senha.it)
+        .then(function (prova) { return S.api.entrarSenha(prova, lembrar); })
+        .then(function (s) {
+          desocupar(form);
+          S.sessao = s;
+          if (lembrar) guardarLembrado(s.token);
+          return carregarDados();
+        });
+    }).then(null, function (e) {
+      desocupar(form);
+      erroEl.textContent = e.tipo === 'senha' ? 'Senha incorreta.' : mensagemErro(e);
+      var i = $('#e-senha');
+      if (i) i.select();
+    });
+  }
+
+  function telaTelegramNegado() {
+    return el('section', { 'data-tela': 'telegram-negado', 'class': 'entrada' }, [el('div', { 'class': 'cartao-entrada' }, [
+      el('h2', { text: 'Sem acesso por esta conta' }),
+      el('p', { text: mensagemErro(S.erroCarga) }),
+      el('p', { 'class': 'suave', text: 'Se o controle é seu, confira no Cloudflare a variável TELEGRAM_USUARIO (o número que o bot respondeu ao /start). Se a mensagem fala do Telegram, feche e abra de novo pelo bot.' })
+    ])]);
+  }
+
+  function carregarDados() {
+    S.repetir = carregarDados;
+    S.gh = S.api.arquivo();
+    S.erroGravacao = null;
+    S.fase = 'carregando';
+    render();
+    return S.gh.ler().then(function (atual) {
+      if (atual) { var r = lerTexto(atual.texto); S.base = r.dados; S.sha = atual.sha; mostrarAvisos(r.avisos); return; }
+      var novo = novoArquivo();
+      return S.gh.gravar(N.serializar(novo), null, 'Criação do arquivo do controle de gastos').then(function (g) {
+        S.base = novo; S.sha = g.sha;
+        mostrarAvisos(['O arquivo dos dados não existia no repositório e foi criado vazio.']);
+      });
+    }).then(entrarNoApp, function (e) {
+      if (e.tipo === 'sessao') { aposSessaoEncerrada(); return; }
+      S.fase = 'erro';
+      S.erroCarga = e;
+      render();
+    });
+  }
+
+  function telaErro() {
+    var e = S.erroCarga || {};
+    return el('section', { 'data-tela': 'erro', 'class': 'entrada' }, [el('div', { 'class': 'cartao-entrada' }, [
+      el('h2', { text: 'Não deu para abrir o controle' }),
+      el('p', { id: 'erro-texto', text: mensagemErro(e) }),
+      e.tipo === 'navegador' ? null : el('div', { 'class': 'botoes' }, [botao('Tentar de novo', 'tentar-de-novo', { 'class': 'btn btn-primario' })])
+    ])]);
+  }
+
+  function entrarNoApp() {
+    S.fase = 'app';
+    S.mensagemEntrar = '';
+    recalcular();
+    if (!S.comp) S.comp = N.mesInicial(S.dados, hoje());
+    S.sub = null;
+    render();
+    if (S.pendentes.length) agendarGravacao(500);
+    // ➕ Lançar do bot ou atalho "Lançar": abre direto o formulário (uma vez por abertura). No Telegram é o
+    // formulário rápido (grava, avisa no chat e fecha); no atalho, depois de lançar fica a tela do mês.
+    if (S.acao === 'lancar' && !S.rapidoAberto) { S.rapidoAberto = true; dialogoCompra(null, S.tg ? { rapido: true } : null); }
+  }
+
+  // Sair: tira tudo da memória da aba (e o "lembrar", se houver) e volta para a senha.
+  function sair() {
+    clearTimeout(S.timer);
+    clearTimeout(S.retry);
+    esquecerLembrado();
+    if (S.api) S.api.usarToken(null);
+    S.sessao = null; S.gh = null; S.base = null; S.sha = null; S.pendentes = []; S.emVoo = null;
+    S.dados = null; S.itens = []; S.erroGravacao = null; S.avisos = []; S.sub = null; S.aba = 'mes'; S.comp = null;
+    liberarEsperas(erroTipo('sessao', 'Você saiu.'));
+    irParaEntrar('');
+  }
+
+  function sairDeTodos() {
+    S.api.sairDeTodos().then(function () {
+      aposSessaoEncerrada('Acesso encerrado em todos os aparelhos. Entre de novo para continuar.');
+    }, function (e) { dica(mensagemErro(e)); });
+  }
+
+  function fecharTelegram() {
+    if (S.tg && S.tg.app) { try { S.tg.app.close(); return; } catch (e) { /* segue abaixo */ } }
+    dica('Lançado. Pode fechar esta janela.');
+  }
+
+  // ---------- render ----------
+  function render() {
+    var ativo = document.activeElement;
+    var idAtivo = ativo && ativo.id && $('#pagina').contains(ativo) ? ativo.id : null;
+    var selecao = null;
+    try { if (idAtivo && typeof ativo.selectionStart === 'number') selecao = [ativo.selectionStart, ativo.selectionEnd]; } catch (e) { selecao = null; }
+
+    var noApp = S.fase === 'app';
+    $('#topo-acoes').hidden = !noApp;
+    $('#abas').hidden = !noApp;
+    $('#fab').hidden = !noApp;
+    $('#mes-nav').hidden = !noApp || (S.aba !== 'mes' && S.aba !== 'proximos');
+    // em-app: abas embaixo e botão + no celular; data-nav: com o seletor de mês, o celular esconde a marca.
+    document.body.classList.toggle('em-app', noApp);
+    document.body.setAttribute('data-nav', $('#mes-nav').hidden ? '' : 'mes');
+    renderAvisos();
+    var pag = limpar($('#pagina'));
+    if (S.fase === 'carregando') pag.appendChild(el('p', { 'class': 'carregando', text: 'Abrindo o controle…' }));
+    else if (S.fase === 'sem-config') pag.appendChild(telaSemConfig());
+    else if (S.fase === 'primeiro-acesso') pag.appendChild(telaPrimeiroAcesso());
+    else if (S.fase === 'entrar') pag.appendChild(telaEntrar());
+    else if (S.fase === 'telegram-negado') pag.appendChild(telaTelegramNegado());
+    else if (S.fase === 'erro') pag.appendChild(telaErro());
+    else {
+      document.querySelectorAll('[data-aba]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-aba') === S.aba)); });
+      $('#mes-titulo').textContent = N.nomeComp(S.comp, 'longo');
+      pag.appendChild(telaApp());
+      renderEstado();
+    }
+
+    if (idAtivo && document.getElementById(idAtivo)) {
+      var novo = document.getElementById(idAtivo);
+      novo.focus();
+      try { if (selecao) novo.setSelectionRange(selecao[0], selecao[1]); } catch (e) { /* campo sem seleção de texto */ }
+    } else if (S.fase === 'entrar') $('#e-senha').focus();
+  }
+
+  function mostrarAvisos(lista) { S.avisos = (lista || []).slice(); renderAvisos(); }
+  function renderAvisos() {
+    var c = limpar($('#avisos'));
+    if (S.fase !== 'app') return;
+    S.avisos.forEach(function (t, i) {
+      c.appendChild(el('div', { 'class': 'aviso', role: 'status' }, [el('span', { text: t }), botao('OK', 'fechar-aviso', { 'class': 'btn btn-mini', 'data-i': String(i) })]));
+    });
+  }
+
+  function telaApp() {
+    if (S.aba === 'proximos') return telaProximos();
+    if (S.aba === 'lancamentos') return telaLancamentos();
+    if (S.aba === 'cadastros') return telaCadastros();
+    if (S.sub && S.sub.tipo === 'fatura') return telaFatura();
+    if (S.sub && S.sub.tipo === 'pessoa') return telaPessoa();
+    return telaMes();
+  }
+
+  // ---------- listas (v2.1: no lugar das tabelas, para caber na tela do celular sem arrastar para o lado) ----------
+  // Cor de cada pessoa: segue a pessoa (posição no cadastro), nunca a ordem dos valores; a 9ª em diante fica cinza.
+  function corPessoa(id) {
+    var i = -1;
+    S.dados.pessoas.some(function (p, k) { if (p.id === id) { i = k; return true; } return false; });
+    return i >= 0 && i < 8 ? 'var(--serie-' + (i + 1) + ')' : 'var(--serie-outros)';
+  }
+  function amostra(cor) { return el('i', { 'class': 'amostra', style: 'background:' + cor, 'aria-hidden': 'true' }); }
+  function amostraCartao(cor) { return el('i', { 'class': 'amostra-cartao', style: 'background-color:' + cor, 'aria-hidden': 'true' }); }
+  // Uma linha de lista: [início] título/sub [valor] [fim] [›]. Com "acao", a linha inteira é o botão.
+  function linha(o) {
+    var a = Object.assign({ 'class': 'linha' + (o.cls ? ' ' + o.cls : '') }, o.attrs || {});
+    if (o.acao) Object.assign(a, { 'data-acao': o.acao, role: 'button', tabindex: '0' });
+    return el('div', a, [
+      o.inicio || null,
+      el('div', { 'class': 'linha-texto' }, [el('span', { 'class': 'linha-titulo', text: o.titulo }), o.sub ? el('span', { 'class': 'linha-sub', text: o.sub }) : null]),
+      typeof o.valor === 'number' ? el('span', { 'class': 'linha-valor' + (o.valor < 0 ? ' neg' : ''), text: N.fmtValor(o.valor) }) : null,
+      o.fim || null,
+      o.acao ? el('span', { 'class': 'seta', 'aria-hidden': 'true', text: '›' }) : null
+    ]);
+  }
+  // Barra dividida (só as partes positivas; estorno não vira fatia). Cada fatia: [nome, valor, cor].
+  function barraDividida(id, partes, largura, rotulo) {
+    var pos = partes.filter(function (p) { return p[1] > 0; });
+    if (!pos.length) return null;
+    var soma = pos.reduce(function (s, p) { return s + p[1]; }, 0);
+    var attrs = { 'class': 'barra-seg', style: largura === undefined ? null : 'width:' + largura + '%' };
+    if (id) attrs.id = id;
+    if (rotulo) { attrs.role = 'img'; attrs['aria-label'] = rotulo + ': ' + pos.map(function (p) { return p[0] + ' ' + Math.round(p[1] / soma * 100) + '%'; }).join(', '); }
+    else attrs['aria-hidden'] = 'true';
+    return el('div', attrs, pos.map(function (p) {
+      return el('span', { style: 'flex:' + p[1] + ' 1 0;background:' + p[2], title: p[0] + ' · ' + N.fmtValor(p[1]) + ' (' + Math.round(p[1] / soma * 100) + '%)' });
+    }));
+  }
+  function tituloLista(texto) { return el('div', { 'class': 'lista-titulo', text: texto }); }
+  var DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  function diaRelativo(delta) { var d = new Date(); d.setDate(d.getDate() + delta); return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate()); }
+  function textoDia(data) {
+    if (data === diaRelativo(0)) return 'Hoje · ' + N.fmtData(data);
+    if (data === diaRelativo(-1)) return 'Ontem · ' + N.fmtData(data);
+    var p = data.split('-').map(Number);
+    return DIAS[new Date(p[0], p[1] - 1, p[2]).getDay()] + ' · ' + N.fmtData(data);
+  }
+
+  function telaMes() {
+    var sec = el('section', { 'data-tela': 'mes', 'class': 'tela' });
+    if (!S.dados.cartoes.length) {
+      sec.appendChild(el('section', { 'class': 'quadro' }, [vazio('Cadastre seu primeiro cartão, com o dia de fechamento e o dia de vencimento da fatura.',
+        botao('+ Novo cartão', 'novo-cartao', { 'class': 'btn btn-primario' }))]));
+      return sec;
+    }
+    var r = N.resumoMes(S.dados, S.itens, S.comp, hoje());
+    var mes = N.nomeComp(S.comp, 'minusculo');
+    var somaPos = r.pessoas.reduce(function (s, p) { return s + Math.max(p.total, 0); }, 0);
+    var hero = el('div', { 'class': 'hero' }, [
+      el('span', { 'class': 'hero-rotulo', text: 'Faturas que vencem em ' + mes }),
+      el('strong', { id: 'total-mes', 'class': 'hero-valor' + (r.total < 0 ? ' neg' : ''), text: N.fmtValor(r.total) }),
+      barraDividida('barra-pessoas', r.pessoas.map(function (p) { return [p.pessoa.nome, p.total, corPessoa(p.pessoa.id)]; }), undefined, 'Parte de cada pessoa')
+    ]);
+    var pessoas = r.pessoas.length ? el('div', { id: 'lista-pessoas', 'class': 'lista' }, r.pessoas.map(function (p) {
+      return linha({ acao: 'abrir-pessoa', attrs: { 'data-pessoa': p.pessoa.id, title: 'Ver os itens de ' + p.pessoa.nome }, inicio: amostra(corPessoa(p.pessoa.id)),
+        titulo: p.pessoa.nome, sub: p.total > 0 && somaPos ? Math.round(p.total / somaPos * 100) + '% do mês' : null, valor: p.total });
+    })) : vazio('Nenhum gasto nas faturas de ' + mes + '.');
+    var cartoes = el('div', { id: 'lista-cartoes', 'class': 'lista' }, r.cartoes.map(function (c) {
+      return linha({ acao: 'abrir-fatura', cls: c.cartao.ativo ? null : 'arquivado', attrs: { 'data-cartao': c.cartao.id, title: 'Ver a fatura' },
+        inicio: amostraCartao(c.cartao.cor), titulo: N.nomeCartao(c.cartao),
+        sub: 'Fecha ' + N.fmtDataCurta(c.datas.fechamento) + ' · vence ' + N.fmtDataCurta(c.datas.vencimento) + ' · ' + c.situacao + (c.cartao.ativo ? '' : ' · arquivado'),
+        valor: c.total });
+    }));
+    sec.appendChild(el('div', { 'class': 'colunas' }, [
+      el('section', { 'class': 'quadro' }, [hero, tituloLista('Por pessoa'), pessoas]),
+      quadro('Cartões', null, [botao('Excel (.csv)', 'csv', { 'class': 'btn btn-mini', title: 'Baixar os itens das faturas do mês para o Excel' })], [cartoes])
+    ]));
+    return sec;
+  }
+
+  function trilha() { return el('div', { 'class': 'trilha' }, [botao('‹ Mês', 'voltar', { 'class': 'btn btn-fantasma', title: 'Voltar ao mês' })]); }
+
+  function telaFatura() {
+    var sec = el('section', { 'data-tela': 'fatura', 'class': 'tela' }, [trilha()]);
+    var f = N.itensDaFatura(S.dados, S.itens, S.sub.cartao, S.comp);
+    if (!f.cartao) { sec.appendChild(vazio('Cartão não encontrado.')); return sec; }
+    var hero = el('div', { 'class': 'hero' }, [
+      el('h2', { 'class': 'hero-titulo' }, [amostraCartao(f.cartao.cor), N.nomeCartao(f.cartao)]),
+      el('span', { 'class': 'hero-rotulo', text: 'Fatura de ' + N.nomeComp(S.comp, 'minusculo') }),
+      el('strong', { 'class': 'hero-valor' + (f.total < 0 ? ' neg' : ''), text: N.fmtValor(f.total) }),
+      el('span', { 'class': 'hero-sub', text: 'Fecha em ' + N.fmtData(f.datas.fechamento) + ' · vence em ' + N.fmtData(f.datas.vencimento) + (f.datas.ajustada ? ' · datas ajustadas neste mês' : '') }),
+      el('div', { 'class': 'hero-botoes' }, [botao('+ Lançar neste cartão', 'lancar-no-cartao', { 'class': 'btn btn-primario' }), botao('Ajustar datas', 'ajustar-datas', { title: 'Mudar o fechamento ou o vencimento só deste mês' })])
+    ]);
+    var corpo = [hero];
+    if (!f.itens.length) corpo.push(vazio('Nenhum lançamento nesta fatura.'));
+    else {
+      corpo.push(el('div', { id: 'lista-fatura', 'class': 'lista' }, f.itens.map(function (i) {
+        return linha({ acao: 'editar-compra', attrs: { 'data-compra': i.compra.id, title: 'Editar o lançamento' }, titulo: i.compra.descricao,
+          sub: N.fmtDataCurta(i.compra.data) + ' · ' + textoParcela(i) + ' · ' + textoDivisao(i.partes), valor: i.valor });
+      })));
+      if (f.porPessoa.length > 1) {
+        corpo.push(tituloLista('Por pessoa'));
+        corpo.push(el('div', { 'class': 'lista' }, f.porPessoa.map(function (p) {
+          return linha({ inicio: amostra(corPessoa(p.pessoa.id)), titulo: p.pessoa.nome, valor: p.total });
+        })));
+      }
+    }
+    sec.appendChild(el('section', { 'class': 'quadro' }, corpo));
+    return sec;
+  }
+
+  function telaPessoa() {
+    var sec = el('section', { 'data-tela': 'pessoa', 'class': 'tela' }, [trilha()]);
+    var p = N.itensDaPessoa(S.dados, S.itens, S.sub.pessoa, S.comp);
+    if (!p.pessoa) { sec.appendChild(vazio('Pessoa não encontrada.')); return sec; }
+    var hero = el('div', { 'class': 'hero' }, [
+      el('h2', { 'class': 'hero-titulo' }, [amostra(corPessoa(p.pessoa.id)), p.pessoa.nome]),
+      el('span', { 'class': 'hero-rotulo', text: 'Parte de ' + p.pessoa.nome + ' nas faturas de ' + N.nomeComp(S.comp, 'minusculo') }),
+      el('strong', { 'class': 'hero-valor' + (p.total < 0 ? ' neg' : ''), text: N.fmtValor(p.total) }),
+      p.itens.length ? el('div', { 'class': 'hero-botoes' }, [botao('Copiar resumo', 'copiar-resumo', { 'class': 'btn btn-primario', title: 'Copia um texto para mandar no WhatsApp' })]) : null
+    ]);
+    var corpo = p.itens.length ? el('div', { id: 'lista-pessoa', 'class': 'lista' }, p.itens.map(function (i) {
+      return linha({ acao: 'editar-compra', attrs: { 'data-compra': i.compra.id, title: 'Editar o lançamento' }, inicio: amostraCartao(i.cartao.cor), titulo: i.compra.descricao,
+        sub: N.nomeCartao(i.cartao) + ' · ' + N.fmtDataCurta(i.compra.data) + ' · ' + textoParcela(i), valor: i.valorPessoa });
+    })) : vazio('Nada de ' + p.pessoa.nome + ' nas faturas deste mês.');
+    sec.appendChild(el('section', { 'class': 'quadro' }, [hero, corpo]));
+    return sec;
+  }
+
+  // Próximos meses: uma linha por mês com o total e uma barra do tamanho do total, dividida por pessoa
+  // ou por cartão (a cor segue a pessoa/o cartão). Tocar no mês abre o mês.
+  function telaProximos() {
+    var sec = el('section', { 'data-tela': 'proximos', 'class': 'tela' });
+    var pm = N.proximosMeses(S.dados, S.itens, S.comp);
+    var porCartao = S.proxVisao === 'cartao';
+    var seg = el('div', { 'class': 'segmentado', role: 'group', 'aria-label': 'Dividir por' }, [
+      el('button', { type: 'button', 'data-acao': 'prox-visao', 'data-v': 'pessoa', 'aria-pressed': String(!porCartao), text: 'Por pessoa' }),
+      el('button', { type: 'button', 'data-acao': 'prox-visao', 'data-v': 'cartao', 'aria-pressed': String(porCartao), text: 'Por cartão' })
+    ]);
+    var sub = 'De ' + N.nomeComp(S.comp, 'minusculo') + ' em diante, pelo mês de vencimento. Toque num mês para abrir.';
+    if (!pm.meses.length) { sec.appendChild(quadro('Parcelas já comprometidas', sub, null, [vazio('Nenhuma parcela a partir deste mês.')])); return sec; }
+    var series = porCartao ? pm.cartoes.map(function (c) { return { id: c.id, nome: N.nomeCartao(c), cor: c.cor }; })
+      : pm.pessoas.map(function (p) { return { id: p.id, nome: p.nome, cor: corPessoa(p.id) }; });
+    var mapa = porCartao ? pm.porCartao : pm.porPessoa;
+    function partesDe(m) {
+      return series.map(function (s) { return [s.nome, (mapa[s.id] || {})[m] || 0, s.cor]; }).filter(function (x) { return x[1] !== 0; });
+    }
+    function positivo(m) { return partesDe(m).reduce(function (s, x) { return s + Math.max(x[1], 0); }, 0); }
+    var maior = Math.max.apply(null, pm.meses.map(positivo)) || 1;
+    var legenda = el('div', { 'class': 'legenda' }, series.map(function (s) { return el('span', null, [amostra(s.cor), s.nome]); }));
+    var lista = el('div', { id: 'lista-proximos', 'class': 'lista' }, pm.meses.map(function (m) {
+      var partes = partesDe(m);
+      var l = linha({ acao: 'ir-mes', cls: 'linha-mes', attrs: { 'data-comp': m, title: 'Abrir ' + N.nomeComp(m, 'minusculo') }, titulo: N.nomeComp(m, 'longo'),
+        sub: partes.map(function (x) { return x[0] + ' ' + N.fmtValor(x[1]); }).join(' · '), valor: pm.totalMes[m] || 0 });
+      var barra = barraDividida(null, partes, Math.max(2, positivo(m) / maior * 100));
+      if (barra) l.appendChild(el('div', { 'class': 'trilho' }, [barra]));
+      return l;
+    }));
+    sec.appendChild(quadro('Parcelas já comprometidas', sub, [seg], [legenda, lista]));
+    return sec;
+  }
+
+  function filtrarCompras() {
+    var q = semAcento(S.filtro.texto.trim());
+    return S.dados.compras.filter(function (c) {
+      return (!q || semAcento(c.descricao).indexOf(q) >= 0) && (!S.filtro.cartao || c.cartao === S.filtro.cartao) &&
+        (!S.filtro.pessoa || c.divisao.partes.some(function (p) { return p.pessoa === S.filtro.pessoa; }));
+    }).sort(function (a, b) {
+      if (a.data !== b.data) return a.data < b.data ? 1 : -1;
+      return String(b.criadoEm || '').localeCompare(String(a.criadoEm || ''));
+    });
+  }
+
+  function telaLancamentos() {
+    var sec = el('section', { 'data-tela': 'lancamentos', 'class': 'tela' });
+    var busca = el('input', { id: 'filtro-texto', 'class': 'in', type: 'search', placeholder: 'Buscar pela descrição', value: S.filtro.texto, 'aria-label': 'Buscar pela descrição' });
+    var selCartao = el('select', { id: 'filtro-cartao', 'class': 'in', 'aria-label': 'Cartão' }, [el('option', { value: '', text: 'Cartões' })].concat(
+      S.dados.cartoes.map(function (c) { return el('option', { value: c.id, text: N.nomeCartao(c) + (c.ativo ? '' : ' (arquivado)'), selected: S.filtro.cartao === c.id }); })));
+    var selPessoa = el('select', { id: 'filtro-pessoa', 'class': 'in', 'aria-label': 'Pessoa' }, [el('option', { value: '', text: 'Pessoas' })].concat(
+      S.dados.pessoas.map(function (p) { return el('option', { value: p.id, text: p.nome, selected: S.filtro.pessoa === p.id }); })));
+    var lista = el('div', { id: 'lista-lancamentos', 'class': 'lista' });
+    var rodape = el('div', { 'class': 'mais' });
+    function preencher() {
+      var achadas = filtrarCompras();
+      var dia = null;
+      limpar(lista);
+      achadas.slice(0, S.limite).forEach(function (c) {
+        if (c.data !== dia) { dia = c.data; lista.appendChild(el('div', { 'class': 'grupo', text: textoDia(c.data) })); }
+        var cartao = S.idx.cartoes[c.cartao];
+        lista.appendChild(linha({ acao: 'editar-compra', attrs: { 'data-compra': c.id, title: 'Editar' }, inicio: amostraCartao(cartao.cor), titulo: c.descricao,
+          sub: N.nomeCartao(cartao) + ' · ' + (c.parcelas > 1 ? c.parcelas + 'x' : 'à vista') + ' · ' + textoDivisao(c.divisao.partes), valor: c.valor }));
+      });
+      limpar(rodape);
+      rodape.appendChild(el('span', { text: achadas.length ? 'Mostrando ' + Math.min(achadas.length, S.limite) + ' de ' + achadas.length + (achadas.length === 1 ? ' lançamento' : ' lançamentos') : 'Nenhum lançamento encontrado.' }));
+      if (achadas.length > S.limite) rodape.appendChild(botao('Mostrar mais', 'mostrar-mais', { 'class': 'btn btn-mini' }));
+    }
+    busca.addEventListener('input', function () { S.filtro.texto = busca.value; S.limite = 100; preencher(); });
+    selCartao.addEventListener('change', function () { S.filtro.cartao = selCartao.value; S.limite = 100; preencher(); });
+    selPessoa.addEventListener('change', function () { S.filtro.pessoa = selPessoa.value; S.limite = 100; preencher(); });
+    preencher();
+    sec.appendChild(el('section', { 'class': 'quadro' }, [el('div', { 'class': 'filtros' }, [busca, selCartao, selPessoa]), lista, rodape]));
+    return sec;
+  }
+
+  function telaCadastros() {
+    var sec = el('section', { 'data-tela': 'cadastros', 'class': 'tela' });
+    var lc = el('div', { id: 'lista-cad-cartoes', 'class': 'lista' }, ativosPrimeiro(S.dados.cartoes).map(function (c) {
+      var acoes = [botao('Editar', 'editar-cartao', { 'class': 'btn btn-mini', 'data-id': c.id })];
+      if (!c.ativo) acoes.push(botao('Reativar', 'reativar-cartao', { 'class': 'btn btn-mini', 'data-id': c.id }));
+      else if (N.contarUso(S.dados, 'cartao', c.id)) acoes.push(pedirConfirmacao('Arquivar', 'arquivar-cartao', 'Arquivar? Ele sai dos formulários; os lançamentos continuam.', { 'class': 'btn btn-mini', 'data-id': c.id }));
+      else acoes.push(pedirConfirmacao('Excluir', 'excluir-cartao', 'Excluir este cartão?', { 'class': 'btn btn-mini', 'data-id': c.id }));
+      return linha({ cls: 'com-acoes' + (c.ativo ? '' : ' arquivado'), inicio: amostraCartao(c.cor), titulo: N.nomeCartao(c),
+        sub: 'Fecha dia ' + c.diaFechamento + ' · vence dia ' + c.diaVencimento + (c.ativo ? '' : ' · arquivado'), fim: el('div', { 'class': 'linha-acoes' }, acoes) });
+    }));
+    sec.appendChild(quadro('Cartões', 'Banco, dia de fechamento e dia de vencimento de cada cartão.',
+      [botao('+ Novo cartão', 'novo-cartao', { 'class': 'btn btn-primario' })], [S.dados.cartoes.length ? lc : vazio('Nenhum cartão cadastrado.')]));
+
+    var lp = el('div', { id: 'lista-cad-pessoas', 'class': 'lista' }, ativosPrimeiro(S.dados.pessoas).map(function (p) {
+      var acoes = [botao('Renomear', 'editar-pessoa', { 'class': 'btn btn-mini', 'data-id': p.id })];
+      if (!p.titular) {
+        if (!p.ativo) acoes.push(botao('Reativar', 'reativar-pessoa', { 'class': 'btn btn-mini', 'data-id': p.id }));
+        else if (N.contarUso(S.dados, 'pessoa', p.id)) acoes.push(pedirConfirmacao('Arquivar', 'arquivar-pessoa', 'Arquivar? Ela sai dos lançamentos novos; o histórico continua.', { 'class': 'btn btn-mini', 'data-id': p.id }));
+        else acoes.push(pedirConfirmacao('Excluir', 'excluir-pessoa', 'Excluir esta pessoa?', { 'class': 'btn btn-mini', 'data-id': p.id }));
+      }
+      return linha({ cls: 'com-acoes recuo-curto' + (p.ativo ? '' : ' arquivado'), inicio: amostra(corPessoa(p.id)), titulo: p.nome,
+        sub: p.titular ? 'Você' : p.ativo ? null : 'Arquivada', fim: el('div', { 'class': 'linha-acoes' }, acoes) });
+    }));
+    sec.appendChild(quadro('Pessoas', 'Quem usa os seus cartões e vai te pagar depois.', [botao('+ Nova pessoa', 'nova-pessoa', { 'class': 'btn btn-primario' })], [lp]));
+
+    var partes = function (s) { return s.split('/').map(encodeURIComponent).join('/'); };
+    var d = S.sessao && S.sessao.dados;
+    var link = d ? 'https://github.com/' + encodeURIComponent(d.dono) + '/' + encodeURIComponent(d.repo) + '/blob/' + partes(d.branch) + '/' + partes(d.caminho) : null;
+    var peloTelegram = !!(S.sessao && S.sessao.origem === 'telegram');
+    var temSenha = !!(S.conf && S.conf.senha && S.conf.senha.existe);
+    var botoes = [];
+    if (link) botoes.push(el('a', { 'class': 'btn', href: link, target: '_blank', rel: 'noopener noreferrer', text: 'Ver o arquivo e o histórico no GitHub' }));
+    if (peloTelegram) botoes.push(botao(temSenha ? 'Trocar a senha' : 'Criar a senha', 'criar-senha'));
+    if (S.sessao && S.sessao.lembrado && lerLembrado()) botoes.push(botao('Esquecer este aparelho', 'esquecer-aparelho', { title: 'Apaga a sessão guardada neste aparelho; você continua dentro até sair ou fechar' }));
+    if (!S.tg) {
+      botoes.push(todasPendentes().length
+        ? pedirConfirmacao('Sair', 'sair', 'Há alterações que ainda não chegaram ao GitHub e serão perdidas. Sair mesmo assim?', { 'class': 'btn btn-fantasma' })
+        : botao('Sair', 'sair', { 'class': 'btn btn-fantasma', title: 'Tira tudo da memória desta aba e volta para a senha' }));
+    }
+    botoes.push(pedirConfirmacao('Sair de todos os aparelhos', 'sair-todos', 'Encerrar o acesso em todos os aparelhos, inclusive este? Quem marcou "Lembrar" vai precisar entrar de novo.', { 'class': 'btn btn-fantasma' }));
+    sec.appendChild(quadro('Acesso e dados', 'Os dados ficam no seu repositório privado do GitHub; quem lê e grava é o serviço do Cloudflare.', null, [el('div', { 'class': 'quadro-corpo' }, [
+      el('dl', { 'class': 'dados' }, [
+        d ? el('dt', { text: 'Dados (privado)' }) : null, d ? el('dd', { text: d.dono + '/' + d.repo + ' · ' + d.caminho }) : null,
+        el('dt', { text: 'Entrada' }), el('dd', { text: peloTelegram ? 'Pelo Telegram' : 'Com a senha' + (S.sessao && S.sessao.lembrado ? ', lembrada neste aparelho' : '') }),
+        el('dt', { text: 'Senha (fora do Telegram)' }), el('dd', { text: temSenha ? 'Criada' + (peloTelegram ? '' : '. Para trocar, abra o controle pelo Telegram.') : 'Ainda não criada' })
+      ]),
+      el('div', { 'class': 'botoes botoes-acesso' }, botoes)
+    ])]));
+    return sec;
+  }
+
+  // ---------- confirmação na própria página ----------
+  function pedirConfirmacao(texto, alvo, pergunta, extra) {
+    return el('button', Object.assign({ type: 'button', 'class': 'btn', 'data-acao': 'pedir-confirmacao', 'data-alvo': alvo, 'data-pergunta': pergunta, text: texto }, extra || {}));
+  }
+  function abrirConfirmacao(btn) {
+    var grupo = el('span', { 'class': 'confirmacao', role: 'group', 'aria-label': btn.getAttribute('data-pergunta') }, [
+      el('span', { 'class': 'confirmacao-texto', text: btn.getAttribute('data-pergunta') }),
+      el('button', { type: 'button', 'class': 'btn btn-perigo btn-mini', 'data-acao': 'confirmar', 'data-alvo': btn.getAttribute('data-alvo'), 'data-id': btn.getAttribute('data-id'), text: 'Sim' }),
+      el('button', { type: 'button', 'class': 'btn btn-mini', 'data-acao': 'cancelar-confirmacao', text: 'Não' })
+    ]);
+    grupo._original = btn;
+    btn.replaceWith(grupo);
+    grupo.querySelector('[data-acao="cancelar-confirmacao"]').focus();
+  }
+  function cancelarConfirmacao(btn) {
+    var g = btn.closest('.confirmacao');
+    g.replaceWith(g._original);
+    g._original.focus();
+  }
+  function confirmar(btn) {
+    var alvo = btn.getAttribute('data-alvo'), id = btn.getAttribute('data-id');
+    if (alvo === 'sair') sair();
+    else if (alvo === 'sair-todos') sairDeTodos();
+    else if (alvo === 'excluir-compra') { fecharDialogo(); registrar([{ t: 'del', col: 'compras', id: id }]); dica('Lançamento excluído'); }
+    else if (alvo === 'arquivar-cartao') alterarAtivo('cartoes', id, false);
+    else if (alvo === 'excluir-cartao') {
+      registrar([{ t: 'del', col: 'cartoes', id: id }].concat(S.dados.ajustesFatura.filter(function (a) { return a.cartao === id; })
+        .map(function (a) { return { t: 'del', col: 'ajustesFatura', id: N.chave('ajustesFatura', a) }; })));
+    } else if (alvo === 'arquivar-pessoa') alterarAtivo('pessoas', id, false);
+    else if (alvo === 'excluir-pessoa') registrar([{ t: 'del', col: 'pessoas', id: id }]);
+  }
+  function alterarAtivo(col, id, ativo) {
+    var rec = (col === 'cartoes' ? S.idx.cartoes : S.idx.pessoas)[id];
+    if (rec) registrar([{ t: 'set', col: col, id: id, rec: Object.assign({}, rec, { ativo: ativo }) }]);
+  }
+
+  // ---------- diálogos ----------
+  var dialogo = { foco: null, acoes: null };
+  function abrirDialogo(conteudo, seletorFoco, acoes) {
+    dialogo.foco = document.activeElement;
+    dialogo.acoes = acoes || null;
+    var veu = limpar($('#dialogo'));
+    veu.appendChild(el('div', { 'class': 'dialogo', role: 'dialog', 'aria-modal': 'true', 'aria-label': (conteudo.querySelector('h2') || {}).textContent || 'Formulário' }, [conteudo]));
+    veu.hidden = false;
+    var alvo = (seletorFoco && $(seletorFoco)) || veu.querySelector('input, select, textarea');
+    if (alvo) alvo.focus();
+  }
+  function fecharDialogo() {
+    var veu = $('#dialogo');
+    dialogo.acoes = null;
+    if (veu.hidden) return;
+    limpar(veu);
+    veu.hidden = true;
+    if (dialogo.foco && document.contains(dialogo.foco)) dialogo.foco.focus();
+  }
+  function cabecalhoDialogo(titulo) {
+    return el('div', { 'class': 'dialogo-cab' }, [el('h2', { text: titulo }), botao('×', 'fechar-dialogo', { 'class': 'btn btn-fantasma btn-icone', 'aria-label': 'Fechar', title: 'Fechar' })]);
+  }
+
+  // Formulário de lançamento (v2.1, mais limpo): valor grande no topo, descrição, cartão/data/parcelas/quem paga
+  // em toques; o que é raro (valor total x parcela, fatura, divisão por valores, estorno) fica em "Mais opções".
+  function dialogoCompra(compra, preset) {
+    var editando = !!compra;
+    var cartoes = S.dados.cartoes.filter(function (c) { return c.ativo || (compra && c.id === compra.cartao); });
+    if (!cartoes.length) { S.aba = 'cadastros'; S.sub = null; render(); dica('Cadastre um cartão antes de lançar.'); return; }
+    var pessoas = S.dados.pessoas.filter(function (p) {
+      return p.ativo || (compra && compra.divisao.partes.some(function (x) { return x.pessoa === p.id; }));
+    });
+    var cartaoInicial = compra ? compra.cartao
+      : (preset && preset.cartao && S.idx.cartoes[preset.cartao] && S.idx.cartoes[preset.cartao].ativo) ? preset.cartao
+      : (S.ultimoCartao && cartoes.some(function (c) { return c.id === S.ultimoCartao; })) ? S.ultimoCartao : cartoes[0].id;
+    var marcadas = compra ? compra.divisao.partes.map(function (p) { return p.pessoa; }) : ['eu'];
+    var modo = compra ? compra.divisao.modo : 'igual';
+    var entrada = compra ? compra.entrada : 'parcela'; // v2: o valor digitado é o de cada parcela (escolha do usuário)
+    var rapido = !!(preset && preset.rapido);           // ➕ Lançar do Telegram
+    var nInicial = compra ? compra.parcelas : 1;
+    var mult0 = compra && compra.entrada === 'parcela' ? compra.parcelas : 1;
+    var valorParte = {};
+    if (compra && compra.divisao.modo === 'valor') compra.divisao.partes.forEach(function (p) { valorParte[p.pessoa] = N.fmtNum(p.valor / mult0); });
+    var desl = compra ? compra.deslocamento || 0 : 0;
+    var pAtual = Math.min(Math.max(1 - desl, 1), nInicial);
+    var offset = desl + (pAtual - 1);
+    var idNovo = null;
+    // Edição de algo fora do comum: "Mais opções" já abre, para a pessoa ver o que está diferente.
+    var abrirMais = editando && ((compra.parcelas > 1 && compra.entrada === 'total') || offset !== 0 || compra.divisao.modo === 'valor');
+
+    var form = el('form', { id: 'form-compra', 'class': 'form-compra', novalidate: true, autocomplete: 'off' });
+    var blocoCartoes = el('div', { 'class': 'chips', role: 'radiogroup', 'aria-label': 'Cartão' }, cartoes.map(function (c) {
+      return el('label', { 'class': 'chip-op' }, [
+        el('input', { type: 'radio', name: 'c-cartao', value: c.id, 'data-nome': N.nomeCartao(c), checked: c.id === cartaoInicial }),
+        el('span', null, [amostraCartao(c.cor), N.nomeCartao(c) + (c.ativo ? '' : ' (arquivado)')])
+      ]);
+    }));
+    // O cartão agora é escolhido em botões; "selCartao" lê o marcado, como o <select> de antes.
+    var selCartao = { get value() { return radioValor(blocoCartoes, 'c-cartao') || cartaoInicial; } };
+    var inData = el('input', { id: 'c-data', 'class': 'in in-data', type: 'date', value: compra ? compra.data : (preset && preset.data) || hoje(), 'aria-label': 'Data da compra' });
+    var btHoje = el('button', { type: 'button', 'class': 'chip-btn', 'data-acao': 'c-dia', 'data-d': '0', text: 'Hoje' });
+    var btOntem = el('button', { type: 'button', 'class': 'chip-btn', 'data-acao': 'c-dia', 'data-d': '-1', text: 'Ontem' });
+    var inDesc = el('input', { id: 'c-descricao', 'class': 'in', maxlength: '120', value: compra ? compra.descricao : '', placeholder: 'Ex.: Mercado, Farmácia, Passagem' });
+    var inValor = el('input', { id: 'c-valor', 'class': 'in in-valor', inputmode: 'decimal', value: compra ? N.fmtNum(compra.valor / mult0) : '', placeholder: '0,00' });
+    var inParc = el('input', { id: 'c-parcelas', 'class': 'in in-num', type: 'number', inputmode: 'numeric', min: '1', max: '48', step: '1', value: String(nInicial), 'aria-label': 'Parcelas' });
+    var textoParc = el('span', { id: 'c-parcelas-texto', 'class': 'suave' });
+    var blocoEntrada = el('div', { id: 'c-bloco-entrada' });
+    var rotuloValor = el('span', { id: 'c-valor-rotulo', 'class': 'rotulo', text: 'Valor (R$)' });
+    var blocoPosicao = el('div', { id: 'c-bloco-posicao', 'class': 'posicao' });
+    var blocoPessoas = el('div', { 'class': 'chips', role: 'group', 'aria-label': 'Quem paga' }, pessoas.map(function (p) {
+      return el('label', { 'class': 'chip-op' }, [el('input', { type: 'checkbox', name: 'c-pessoa', value: p.id, 'data-nome': p.nome, checked: marcadas.indexOf(p.id) >= 0 }), el('span', { text: p.nome })]);
+    }));
+    var blocoModo = el('div', { id: 'c-bloco-modo' });
+    var blocoValores = el('div', { id: 'c-bloco-valores', 'class': 'valores-partes' });
+    var previa = el('p', { id: 'c-previa', 'class': 'previa', 'aria-live': 'polite' });
+    var erros = el('ul', { id: 'c-erros', 'class': 'erros', role: 'alert' });
+
+    function nParcelas() { var n = Number(inParc.value); return Number.isInteger(n) && n >= 1 && n <= 48 ? n : 1; }
+    function pessoasMarcadas() {
+      return Array.prototype.filter.call(blocoPessoas.querySelectorAll('input[name="c-pessoa"]'), function (i) { return i.checked; }).map(function (i) { return i.value; });
+    }
+    function quemFicaComResto(ids) { return ids.indexOf('eu') >= 0 ? 'eu' : ids[0]; }
+    function marcarDias() {
+      btHoje.setAttribute('aria-pressed', String(inData.value === diaRelativo(0)));
+      btOntem.setAttribute('aria-pressed', String(inData.value === diaRelativo(-1)));
+    }
+
+    function desenharEntrada() {
+      limpar(blocoEntrada);
+      var n = nParcelas();
+      textoParc.textContent = n <= 1 ? 'à vista' : 'parcelas';
+      rotuloValor.textContent = n <= 1 ? 'Valor (R$)' : entrada === 'parcela' ? 'Valor da parcela (R$)' : 'Valor total (R$)';
+      if (n <= 1) return;
+      blocoEntrada.appendChild(el('div', { 'class': 'campo' }, [el('span', { 'class': 'rotulo', text: 'O valor digitado é' }),
+        el('div', { 'class': 'opcoes', role: 'radiogroup', 'aria-label': 'O valor digitado é' }, [
+          opcaoRadio('c-entrada', 'parcela', 'De cada parcela', entrada === 'parcela'),
+          opcaoRadio('c-entrada', 'total', 'O total da compra', entrada === 'total')
+        ])]));
+    }
+    function desenharPosicao() {
+      limpar(blocoPosicao);
+      var cartao = S.idx.cartoes[selCartao.value];
+      if (!cartao || !N.dataValida(inData.value)) { blocoPosicao.appendChild(el('span', { 'class': 'suave', text: 'Informe a data da compra.' })); return; }
+      var natural = N.competenciaDaCompra(cartao, inData.value, S.idx.ajustes);
+      var n = nParcelas();
+      if (pAtual > n) pAtual = n;
+      var selFat = el('select', { id: 'c-fatura', 'class': 'in', 'aria-label': 'Fatura' });
+      for (var o = Math.min(-2, offset); o <= Math.max(2, offset); o++) {
+        var comp = N.somaMeses(natural, o);
+        selFat.appendChild(el('option', { value: String(o), selected: o === offset,
+          text: N.nomeComp(comp, 'curto') + ' (vence ' + N.fmtDataCurta(N.datasFatura(cartao, comp, S.idx.ajustes).vencimento) + ')' + (o === 0 ? ' · pela data' : '') }));
+      }
+      if (n > 1) {
+        var selP = el('select', { id: 'c-parcela-atual', 'class': 'in', 'aria-label': 'Número da parcela' });
+        for (var k = 1; k <= n; k++) selP.appendChild(el('option', { value: String(k), selected: k === pAtual, text: String(k) }));
+        blocoPosicao.appendChild(el('span', { text: 'A parcela' }));
+        blocoPosicao.appendChild(selP);
+        blocoPosicao.appendChild(el('span', { text: 'de ' + n + ' entra na fatura de' }));
+      } else blocoPosicao.appendChild(el('span', { text: 'Entra na fatura de' }));
+      blocoPosicao.appendChild(selFat);
+    }
+    function desenharModo() {
+      limpar(blocoModo);
+      limpar(blocoValores);
+      var ids = pessoasMarcadas();
+      if (ids.length < 2) return;
+      blocoModo.appendChild(el('div', { 'class': 'campo' }, [el('span', { 'class': 'rotulo', text: 'Divisão' }),
+        el('div', { 'class': 'opcoes', role: 'radiogroup', 'aria-label': 'Como dividir' }, [
+          opcaoRadio('c-modo', 'igual', 'Partes iguais', modo === 'igual'),
+          opcaoRadio('c-modo', 'valor', 'Por valores', modo === 'valor')
+        ])]));
+      if (modo !== 'valor') return;
+      var resto = quemFicaComResto(ids);
+      ids.forEach(function (id) {
+        if (id === resto) return;
+        blocoValores.appendChild(el('label', { 'class': 'linha-parte' }, [el('span', { 'class': 'nome', text: nomePessoa(id) }),
+          el('input', { 'class': 'in in-num', inputmode: 'decimal', 'data-parte': id, value: valorParte[id] || '', placeholder: '0,00', 'aria-label': 'Valor de ' + nomePessoa(id) })]));
+      });
+      blocoValores.appendChild(el('div', { 'class': 'linha-parte' }, [el('span', { 'class': 'nome', text: nomePessoa(resto) }), el('span', { id: 'c-resto', 'class': 'suave' })]));
+    }
+
+    function lerForm() {
+      var problemas = [];
+      var nBruto = Number(inParc.value);
+      var n = Number.isInteger(nBruto) ? nBruto : NaN;
+      var v = N.parseValor(inValor.value);
+      if (!inValor.value.trim()) problemas.push('Informe o valor.');
+      else if (v === null) problemas.push('Valor inválido. Escreva, por exemplo, 1.234,56.');
+      var mult = (n > 1 && entrada === 'parcela') ? n : 1;
+      var total = v === null ? 0 : v * mult;
+      var ids = pessoasMarcadas();
+      if (!ids.length) problemas.push('Marque quem paga a compra.');
+      var partes = [], restoUnit = null;
+      if (ids.length === 1) partes = [{ pessoa: ids[0], valor: total }];
+      else if (ids.length > 1 && modo === 'igual') partes = N.partesIguais(total, ids, 'eu');
+      else if (ids.length > 1) {
+        var resto = quemFicaComResto(ids), soma = 0, valores = {};
+        ids.forEach(function (id) {
+          if (id === resto) return;
+          var x = N.parseValor(valorParte[id] || '');
+          if (x === null) { problemas.push('Informe o valor de ' + nomePessoa(id) + ' (em Mais opções).'); x = 0; }
+          valores[id] = x * mult;
+          soma += x * mult;
+        });
+        valores[resto] = total - soma;
+        restoUnit = valores[resto] / mult;
+        partes = ids.map(function (id) { return { pessoa: id, valor: valores[id] }; });
+      }
+      var agora = agoraISO();
+      var rec = Object.assign({}, compra || {}, {
+        id: compra ? compra.id : (idNovo || (idNovo = N.novoId('l'))),
+        cartao: selCartao.value, data: inData.value, descricao: inDesc.value.trim(),
+        valor: total, parcelas: n, entrada: n > 1 ? entrada : 'total',
+        deslocamento: offset - (n > 1 ? Math.min(pAtual, n) - 1 : 0),
+        divisao: { modo: ids.length > 1 ? modo : 'igual', partes: partes },
+        criadoEm: compra ? compra.criadoEm || agora : agora, alteradoEm: agora
+      });
+      var deN = N.validarCompra(rec, S.dados).filter(function (e) { return !(problemas.length && /valor diferente de zero/.test(e)); });
+      return { rec: rec, erros: problemas.concat(deN), total: total, n: n, restoUnit: restoUnit };
+    }
+
+    // Prévia curta: "3x de R$ 100,00 · total R$ 300,00 · 1ª na fatura de jan/2027 (vence 05/01)".
+    function atualizarPrevia() {
+      var r = lerForm();
+      var restoEl = $('#c-resto');
+      if (restoEl) restoEl.textContent = r.restoUnit === null ? '' : N.fmtValor(r.restoUnit) + ' (o que sobra)';
+      limpar(previa);
+      var cartao = S.idx.cartoes[r.rec.cartao];
+      if (!cartao || !N.dataValida(r.rec.data) || !r.total || !(r.n >= 1 && r.n <= 48) || Math.abs(r.total) < r.n) {
+        previa.textContent = 'Digite o valor para ver em qual fatura a compra cai.';
+        return;
+      }
+      var ps = N.parcelasDaCompra(r.rec, cartao, S.idx.ajustes);
+      var venc = N.datasFatura(cartao, ps[0].comp, S.idx.ajustes).vencimento;
+      var texto;
+      if (r.n === 1) texto = N.fmtValor(r.total) + ' à vista · fatura de ' + N.nomeComp(ps[0].comp, 'curto') + ' (vence ' + N.fmtDataCurta(venc) + ')';
+      else {
+        var iguais = ps.every(function (p) { return p.valor === ps[0].valor; });
+        var valores = iguais ? r.n + 'x de ' + N.fmtValor(ps[0].valor)
+          : cartao.sobraCentavo === 'ultima' ? r.n + 'x: ' + (r.n - 1) + ' de ' + N.fmtValor(ps[0].valor) + ' e a última de ' + N.fmtValor(ps[r.n - 1].valor)
+          : r.n + 'x: a 1ª de ' + N.fmtValor(ps[0].valor) + ' e as outras de ' + N.fmtValor(ps[1].valor);
+        texto = valores + ' · total ' + N.fmtValor(r.total) + ' · 1ª na fatura de ' + N.nomeComp(ps[0].comp, 'curto') + ' (vence ' + N.fmtDataCurta(venc) + ')';
+      }
+      previa.appendChild(document.createTextNode(texto));
+      if (r.rec.divisao.partes.length > 1 && !r.erros.length) {
+        previa.appendChild(el('span', { 'class': 'previa-divisao', text: r.rec.divisao.partes.map(function (p) { return nomePessoa(p.pessoa) + ' ' + N.fmtValor(p.valor); }).join(' · ') }));
+      }
+    }
+
+    function salvar(outra) {
+      if (S.ocupado) return;
+      var r = lerForm();
+      limpar(erros);
+      if (r.erros.length) {
+        r.erros.forEach(function (e) { erros.appendChild(el('li', { text: e })); });
+        if (/Mais opções/.test(r.erros.join(' '))) mais.open = true;
+        return;
+      }
+      S.ultimoCartao = r.rec.cartao;
+      if (rapido) { lancarRapido(r.rec, outra); return; }
+      fecharDialogo();
+      registrar([{ t: 'set', col: 'compras', id: r.rec.id, rec: r.rec }]);
+      dica(editando ? 'Lançamento atualizado' : 'Lançado');
+      if (outra) dialogoCompra(null, { cartao: r.rec.cartao, data: r.rec.data });
+    }
+    function aposParcelas() { desenharEntrada(); desenharPosicao(); atualizarPrevia(); }
+    function aposData() { marcarDias(); desenharPosicao(); atualizarPrevia(); }
+
+    form.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (t.hasAttribute('data-parte')) { valorParte[t.getAttribute('data-parte')] = t.value; atualizarPrevia(); return; }
+      if (t === inParc) { desenharEntrada(); desenharPosicao(); }
+      else if (t === inData) { marcarDias(); desenharPosicao(); }
+      atualizarPrevia();
+    });
+    form.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.name === 'c-cartao') desenharPosicao();
+      else if (t === inData) { marcarDias(); desenharPosicao(); }
+      else if (t === inParc) { desenharEntrada(); desenharPosicao(); }
+      else if (t.name === 'c-entrada') { entrada = t.value; desenharEntrada(); }
+      else if (t.name === 'c-modo') { modo = t.value; desenharModo(); }
+      else if (t.name === 'c-pessoa') desenharModo();
+      else if (t.id === 'c-parcela-atual') pAtual = Number(t.value);
+      else if (t.id === 'c-fatura') offset = Number(t.value);
+      atualizarPrevia();
+    });
+    // Formulário rápido: grava na hora, manda a confirmação ao chat (com Desfazer) e fecha o Telegram.
+    // Se a gravação falhar, o formulário fica aberto; lançar de novo usa o mesmo id (não duplica).
+    function lancarRapido(rec, outra) {
+      var texto = N.textoConfirmacao(rec, S.dados);
+      ocupar(form, 'Lançando…');
+      registrar([{ t: 'set', col: 'compras', id: rec.id, rec: rec }]);
+      gravarAgora().then(function () {
+        return S.api.avisar(rec.id, texto).then(function () { return true; }, function () { return false; });
+      }).then(function (avisou) {
+        desocupar(form);
+        fecharDialogo();
+        if (outra) {
+          dica(avisou ? 'Lançado' : 'Lançado, mas o aviso no chat não foi enviado');
+          dialogoCompra(null, { rapido: true, cartao: rec.cartao, data: rec.data });
+        } else if (avisou) fecharTelegram();
+        else dica('Lançado, mas o aviso no chat não foi enviado');
+      }, function (e) {
+        desocupar(form);
+        erros.appendChild(el('li', { text: 'Não salvou: ' + mensagemErro(e) + ' Toque em Lançar para tentar de novo.' }));
+      });
+    }
+
+    form.addEventListener('submit', function (ev) { ev.preventDefault(); salvar(false); });
+
+    var mais = el('details', { id: 'c-mais', 'class': 'mais-opcoes', open: abrirMais }, [
+      el('summary', { text: 'Mais opções' }),
+      el('div', { 'class': 'mais-corpo' }, [
+        blocoEntrada,
+        el('div', { 'class': 'campo' }, [el('span', { 'class': 'rotulo', text: 'Fatura' }), blocoPosicao]),
+        blocoModo, blocoValores,
+        el('p', { 'class': 'ajuda', text: 'Estorno ou crédito: escreva o valor com sinal de menos (ex.: -50,00).' })
+      ])
+    ]);
+    form.appendChild(cabecalhoDialogo(editando ? 'Editar lançamento' : 'Novo lançamento'));
+    form.appendChild(el('label', { 'class': 'valor-grande' }, [rotuloValor, inValor]));
+    form.appendChild(campo('Descrição', inDesc));
+    form.appendChild(el('div', { 'class': 'campo' }, [el('span', { 'class': 'rotulo', text: 'Cartão' }), blocoCartoes]));
+    form.appendChild(el('div', { 'class': 'campo' }, [el('span', { 'class': 'rotulo', text: 'Data' }), el('div', { 'class': 'linha-data' }, [btHoje, btOntem, inData])]));
+    form.appendChild(el('div', { 'class': 'campo' }, [el('span', { 'class': 'rotulo', text: 'Parcelas' }), el('div', { 'class': 'linha-parcelas' }, [
+      el('div', { 'class': 'stepper' }, [
+        el('button', { type: 'button', 'data-acao': 'c-parc', 'data-d': '-1', 'aria-label': 'Menos parcelas', title: 'Menos parcelas', text: '−' }),
+        inParc,
+        el('button', { type: 'button', 'data-acao': 'c-parc', 'data-d': '1', 'aria-label': 'Mais parcelas', title: 'Mais parcelas', text: '+' })
+      ]), textoParc])]));
+    form.appendChild(el('div', { 'class': 'campo' }, [el('span', { 'class': 'rotulo', text: 'Quem paga' }), blocoPessoas]));
+    form.appendChild(previa);
+    form.appendChild(mais);
+    form.appendChild(erros);
+    form.appendChild(el('div', { 'class': 'botoes botoes-form' }, [
+      editando ? el('span', { 'class': 'esquerda' }, [pedirConfirmacao('Excluir', 'excluir-compra', 'Excluir este lançamento?', { 'class': 'btn btn-fantasma', 'data-id': compra.id })]) : null,
+      editando ? null : botao('Lançar e fazer outro', 'salvar-e-outra'),
+      el('button', { type: 'submit', 'class': 'btn btn-primario', text: editando ? 'Salvar' : 'Lançar' })
+    ]));
+    marcarDias();
+    desenharEntrada();
+    desenharPosicao();
+    desenharModo();
+    atualizarPrevia();
+    abrirDialogo(form, '#c-valor', {
+      'salvar-e-outra': function () { salvar(true); },
+      'c-dia': function (b) { inData.value = diaRelativo(Number(b.getAttribute('data-d'))); aposData(); },
+      'c-parc': function (b) { inParc.value = String(Math.min(48, Math.max(1, nParcelas() + Number(b.getAttribute('data-d'))))); aposParcelas(); }
+    });
+  }
+
+  function dialogoCartao(cartao) {
+    var usadas = S.dados.cartoes.map(function (c) { return c.cor.toUpperCase(); });
+    var corInicial = cartao ? cartao.cor : (N.CORES.filter(function (c) { return usadas.indexOf(c) < 0; })[0] || N.CORES[S.dados.cartoes.length % N.CORES.length]);
+    var idNovo = null;
+    var form = el('form', { id: 'form-cartao', novalidate: true, autocomplete: 'off' });
+    var inBanco = el('input', { id: 'k-banco', 'class': 'in', maxlength: '40', value: cartao ? cartao.banco : '', placeholder: 'Ex.: Nubank, Itaú, Inter' });
+    var inApelido = el('input', { id: 'k-apelido', 'class': 'in', maxlength: '40', value: cartao ? cartao.apelido : '', placeholder: 'Ex.: Visa, Black, PJ' });
+    var inFech = el('input', { id: 'k-fechamento', 'class': 'in in-num', type: 'number', min: '1', max: '31', step: '1', value: cartao ? String(cartao.diaFechamento) : '' });
+    var inVenc = el('input', { id: 'k-vencimento', 'class': 'in in-num', type: 'number', min: '1', max: '31', step: '1', value: cartao ? String(cartao.diaVencimento) : '' });
+    var cores = el('div', { 'class': 'cores', role: 'radiogroup', 'aria-label': 'Cor do cartão' }, N.CORES.map(function (c, i) {
+      return el('label', null, [el('input', { type: 'radio', name: 'k-cor', value: c, checked: c.toUpperCase() === corInicial.toUpperCase(), 'aria-label': 'Cor ' + (i + 1) }), el('span', { style: 'background:' + c })]);
+    }));
+    var abrirRegras = !!cartao && (cartao.noDiaDoFechamento === 'atual' || cartao.sobraCentavo === 'ultima');
+    var regras = el('details', abrirRegras ? { open: true } : null, [
+      el('summary', { text: 'Regras do banco' }),
+      el('div', { style: 'display:grid;gap:14px' }, [
+        el('fieldset', null, [el('legend', { text: 'Compra feita no dia do fechamento entra na' }), el('div', { 'class': 'opcoes' }, [
+          opcaoRadio('k-dia', 'proxima', 'próxima fatura', !cartao || cartao.noDiaDoFechamento !== 'atual'),
+          opcaoRadio('k-dia', 'atual', 'fatura que está fechando', !!cartao && cartao.noDiaDoFechamento === 'atual')])]),
+        el('fieldset', null, [el('legend', { text: 'Centavo que sobra ao dividir em parcelas vai na' }), el('div', { 'class': 'opcoes' }, [
+          opcaoRadio('k-sobra', 'primeira', '1ª parcela', !cartao || cartao.sobraCentavo !== 'ultima'),
+          opcaoRadio('k-sobra', 'ultima', 'última parcela', !!cartao && cartao.sobraCentavo === 'ultima')])])
+      ])
+    ]);
+    var exemplo = el('p', { id: 'k-exemplo', 'class': 'previa' });
+    var erro = el('p', { id: 'k-erro', 'class': 'erro', role: 'alert' });
+
+    function ler() {
+      var f = Number(inFech.value), v = Number(inVenc.value);
+      var rec = Object.assign({}, cartao || {}, {
+        id: cartao ? cartao.id : (idNovo || (idNovo = N.novoId('k'))),
+        banco: inBanco.value.trim(), apelido: inApelido.value.trim(), diaFechamento: f, diaVencimento: v,
+        noDiaDoFechamento: radioValor(form, 'k-dia') || 'proxima', sobraCentavo: radioValor(form, 'k-sobra') || 'primeira',
+        cor: radioValor(form, 'k-cor') || corInicial, ativo: cartao ? cartao.ativo : true
+      });
+      var diasOk = Number.isInteger(f) && f >= 1 && f <= 31 && Number.isInteger(v) && v >= 1 && v <= 31;
+      var e = !rec.banco ? 'Informe o banco.' : !diasOk ? 'Os dias de fechamento e de vencimento vão de 1 a 31.' : null;
+      return { rec: rec, erro: e, diasOk: diasOk };
+    }
+    function atualizarExemplo() {
+      var r = ler();
+      if (!r.diasOk) { exemplo.textContent = 'Informe os dois dias para ver um exemplo.'; return; }
+      var comp = N.mesInicial({ cartoes: [Object.assign({}, r.rec, { ativo: true })], ajustesFatura: [] }, hoje());
+      var d = N.datasFatura(r.rec, comp, {});
+      exemplo.textContent = 'Exemplo: a fatura de ' + N.nomeComp(comp, 'curto') + ' fecha em ' + N.fmtData(d.fechamento) + ' e vence em ' + N.fmtData(d.vencimento) + '.';
+    }
+    form.addEventListener('input', atualizarExemplo);
+    form.addEventListener('change', atualizarExemplo);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var r = ler();
+      if (r.erro) { erro.textContent = r.erro; return; }
+      fecharDialogo();
+      registrar([{ t: 'set', col: 'cartoes', id: r.rec.id, rec: r.rec }]);
+      dica(cartao ? 'Cartão atualizado' : 'Cartão cadastrado');
+    });
+    form.appendChild(cabecalhoDialogo(cartao ? 'Editar cartão' : 'Novo cartão'));
+    form.appendChild(el('div', { 'class': 'grade' }, [
+      campo('Banco', inBanco), campo('Apelido (opcional)', inApelido),
+      campo('Dia de fechamento', inFech), campo('Dia de vencimento', inVenc),
+      el('div', { 'class': 'largo campo' }, [el('span', { 'class': 'rotulo', text: 'Cor' }), cores]),
+      el('div', { 'class': 'largo' }, [regras])
+    ]));
+    form.appendChild(exemplo);
+    if (cartao && N.contarUso(S.dados, 'cartao', cartao.id)) form.appendChild(el('p', { 'class': 'ajuda', style: 'margin:0', text: 'Mudar os dias reposiciona as compras deste cartão nas faturas.' }));
+    form.appendChild(erro);
+    form.appendChild(el('div', { 'class': 'botoes' }, [botao('Cancelar', 'fechar-dialogo', { 'class': 'btn btn-fantasma' }), el('button', { type: 'submit', 'class': 'btn btn-primario', text: 'Salvar' })]));
+    atualizarExemplo();
+    abrirDialogo(form, '#k-banco');
+  }
+
+  function dialogoPessoa(pessoa) {
+    var form = el('form', { id: 'form-pessoa', novalidate: true, autocomplete: 'off' });
+    var inNome = el('input', { id: 'p-nome', 'class': 'in', maxlength: '60', value: pessoa ? pessoa.nome : '', placeholder: 'Ex.: João' });
+    var erro = el('p', { id: 'p-erro', 'class': 'erro', role: 'alert' });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var nome = inNome.value.trim();
+      if (!nome) { erro.textContent = 'Informe o nome.'; return; }
+      var repetido = S.dados.pessoas.some(function (p) { return (!pessoa || p.id !== pessoa.id) && semAcento(p.nome) === semAcento(nome); });
+      if (repetido) { erro.textContent = 'Já existe uma pessoa com esse nome.'; return; }
+      var rec = Object.assign({}, pessoa || { id: N.novoId('p'), titular: false, ativo: true }, { nome: nome });
+      fecharDialogo();
+      registrar([{ t: 'set', col: 'pessoas', id: rec.id, rec: rec }]);
+      dica(pessoa ? 'Nome atualizado' : 'Pessoa cadastrada');
+    });
+    form.appendChild(cabecalhoDialogo(pessoa ? 'Renomear' : 'Nova pessoa'));
+    form.appendChild(campo('Nome', inNome, pessoa && pessoa.titular ? 'É assim que você aparece nas telas e no Excel.' : null));
+    form.appendChild(erro);
+    form.appendChild(el('div', { 'class': 'botoes' }, [botao('Cancelar', 'fechar-dialogo', { 'class': 'btn btn-fantasma' }), el('button', { type: 'submit', 'class': 'btn btn-primario', text: 'Salvar' })]));
+    abrirDialogo(form, '#p-nome');
+  }
+
+  function dialogoAjuste(cartaoId, comp) {
+    var cartao = S.idx.cartoes[cartaoId];
+    var atual = N.datasFatura(cartao, comp, S.idx.ajustes);
+    var padrao = N.datasFatura(cartao, comp, {});
+    var form = el('form', { id: 'form-ajuste', novalidate: true });
+    var inF = el('input', { id: 'a-fechamento', 'class': 'in', type: 'date', value: atual.fechamento });
+    var inV = el('input', { id: 'a-vencimento', 'class': 'in', type: 'date', value: atual.vencimento });
+    var erro = el('p', { id: 'a-erro', 'class': 'erro', role: 'alert' });
+    var chave = cartao.id + '|' + comp;
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var e = N.validarAjuste(cartao, comp, inF.value, inV.value, S.idx.ajustes);
+      if (e) { erro.textContent = e; return; }
+      fecharDialogo();
+      if (inF.value === padrao.fechamento && inV.value === padrao.vencimento) {
+        if (atual.ajustada) registrar([{ t: 'del', col: 'ajustesFatura', id: chave }]);
+      } else {
+        registrar([{ t: 'set', col: 'ajustesFatura', id: chave, rec: { cartao: cartao.id, competencia: comp, fechamento: inF.value, vencimento: inV.value } }]);
+      }
+      dica('Datas da fatura salvas');
+    });
+    form.appendChild(cabecalhoDialogo('Datas da fatura · ' + N.nomeCartao(cartao) + ' · ' + N.nomeComp(comp, 'curto')));
+    form.appendChild(el('p', { 'class': 'suave', style: 'margin:0', text: 'Use quando o banco mudar as datas só neste mês (feriado, fim de semana). Padrão do cartão: fecha em ' +
+      N.fmtData(padrao.fechamento) + ' e vence em ' + N.fmtData(padrao.vencimento) + '.' }));
+    form.appendChild(el('div', { 'class': 'grade' }, [campo('Fechamento', inF), campo('Vencimento', inV)]));
+    form.appendChild(erro);
+    form.appendChild(el('div', { 'class': 'botoes' }, [
+      atual.ajustada ? el('span', { 'class': 'esquerda' }, [botao('Voltar ao padrão do cartão', 'remover-ajuste', { 'class': 'btn btn-fantasma' })]) : null,
+      botao('Cancelar', 'fechar-dialogo', { 'class': 'btn btn-fantasma' }),
+      el('button', { type: 'submit', 'class': 'btn btn-primario', text: 'Salvar' })
+    ]));
+    abrirDialogo(form, '#a-fechamento', { 'remover-ajuste': function () { fecharDialogo(); registrar([{ t: 'del', col: 'ajustesFatura', id: chave }]); dica('Datas voltaram ao padrão'); } });
+  }
+
+  // Criar ou trocar a senha de abrir fora do Telegram. Só aparece com a sessão do Telegram (o serviço
+  // também recusa de outra forma). A senha não sai do aparelho: vai só a prova, com um sal novo.
+  function dialogoSenha() {
+    var existe = !!(S.conf && S.conf.senha && S.conf.senha.existe);
+    var form = el('form', { id: 'form-senha-nova', novalidate: true, autocomplete: 'off' });
+    var erro = el('p', { id: 'n-erro', 'class': 'erro', role: 'alert' });
+    form.appendChild(cabecalhoDialogo(existe ? 'Trocar a senha' : 'Criar a senha'));
+    form.appendChild(el('p', { 'class': 'suave', style: 'margin:0', text: 'É a senha para abrir o controle fora do Telegram (no computador ou no ícone do iPhone). Use uma frase de 4 palavras, com pelo menos 12 caracteres.' + (existe ? ' Trocar a senha encerra o acesso nos outros aparelhos.' : '') }));
+    form.appendChild(el('div', { 'class': 'grade' }, [
+      campo('Nova senha', el('input', { id: 'n-senha', 'class': 'in', type: 'password', autocomplete: 'new-password' })),
+      campo('Repita a senha', el('input', { id: 'n-senha2', 'class': 'in', type: 'password', autocomplete: 'new-password' }))
+    ]));
+    form.appendChild(erro);
+    form.appendChild(el('div', { 'class': 'botoes' }, [
+      botao('Cancelar', 'fechar-dialogo', { 'class': 'btn btn-fantasma' }),
+      el('button', { type: 'submit', 'class': 'btn btn-primario', text: 'Salvar a senha' })
+    ]));
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (S.ocupado) return;
+      var s1 = $('#n-senha').value, s2 = $('#n-senha2').value;
+      var problema = A.validarSenha(s1) || (s1 !== s2 ? 'As duas senhas não são iguais.' : null);
+      erro.textContent = problema || '';
+      if (problema) return;
+      ocupar(form, 'Salvando…');
+      var sal = A.novoSal();
+      A.prova(s1, sal, A.ITERACOES).then(function (prova) { return S.api.criarSenha(sal, A.ITERACOES, prova); }).then(function (s) {
+        desocupar(form);
+        S.sessao = s;
+        S.conf.senha = { existe: true, sal: sal, it: A.ITERACOES };
+        fecharDialogo();
+        render();
+        dica(existe ? 'Senha trocada' : 'Senha criada. Use-a para abrir fora do Telegram.');
+      }, function (e) { desocupar(form); erro.textContent = mensagemErro(e); });
+    });
+    abrirDialogo(form, '#n-senha', {});
+  }
+
+  // ---------- copiar, Excel, dica ----------
+  var dicaTimer = null;
+  function dica(texto) {
+    var d = $('#dica');
+    d.textContent = texto;
+    d.hidden = false;
+    clearTimeout(dicaTimer);
+    dicaTimer = setTimeout(function () { d.hidden = true; }, 2600);
+  }
+  function copiarViaSelecao(texto) {
+    var ta = el('textarea', { readonly: true, 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;opacity:0;' });
+    ta.value = texto;
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy') === true; } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copiarTexto(texto) {
+    var api = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(texto).then(function () { return true; }, function () { return false; })
+      : Promise.resolve(false);
+    return api.then(function (ok) { return ok || copiarViaSelecao(texto); });
+  }
+  function copiarResumo() {
+    var p = N.itensDaPessoa(S.dados, S.itens, S.sub.pessoa, S.comp);
+    var texto = N.textoResumoPessoa(p.pessoa.nome, S.comp, p.itens, p.total);
+    copiarTexto(texto).then(function (ok) {
+      if (ok) { dica('Copiado! Agora é só colar no WhatsApp.'); return; }
+      var painel = $('#copia-manual');
+      var ta = painel.querySelector('textarea');
+      ta.value = texto;
+      painel.hidden = false;
+      ta.focus();
+      ta.select();
+    });
+  }
+  function baixarArquivo(nome, texto, tipo) {
+    var url = URL.createObjectURL(new Blob([texto], { type: tipo }));
+    var a = el('a', { href: url, download: nome, style: 'display:none' });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
+  // ---------- eventos ----------
+  document.addEventListener('click', function (ev) {
+    var alvo = ev.target && ev.target.closest ? ev.target.closest('[data-acao], [data-aba]') : null;
+    if (!alvo || alvo.disabled) return;
+    if (alvo.hasAttribute('data-aba')) {
+      S.aba = alvo.getAttribute('data-aba');
+      S.sub = null;
+      S.limite = 100;
+      render();
+      return;
+    }
+    var acao = alvo.getAttribute('data-acao');
+    if (dialogo.acoes && dialogo.acoes[acao]) { dialogo.acoes[acao](alvo); return; }
+    var id = alvo.getAttribute('data-id');
+    switch (acao) {
+      case 'mes-anterior': S.comp = N.somaMeses(S.comp, -1); render(); break;
+      case 'mes-seguinte': S.comp = N.somaMeses(S.comp, 1); render(); break;
+      case 'mes-hoje': S.comp = N.mesInicial(S.dados, hoje()); render(); break;
+      case 'lancar': dialogoCompra(null, null); break;
+      case 'lancar-no-cartao': dialogoCompra(null, { cartao: S.sub && S.sub.cartao }); break;
+      case 'abrir-fatura': S.sub = { tipo: 'fatura', cartao: alvo.getAttribute('data-cartao') }; render(); break;
+      case 'abrir-pessoa': S.sub = { tipo: 'pessoa', pessoa: alvo.getAttribute('data-pessoa') }; render(); break;
+      case 'voltar': S.sub = null; render(); break;
+      case 'ir-mes': S.comp = alvo.getAttribute('data-comp'); S.aba = 'mes'; S.sub = null; render(); break;
+      case 'prox-visao': S.proxVisao = alvo.getAttribute('data-v'); render(); break;
+      case 'editar-compra': {
+        var linha = alvo.closest('[data-compra]');
+        var compra = linha && N.indice(S.dados.compras)[linha.getAttribute('data-compra')];
+        if (compra) dialogoCompra(compra, null);
+        break;
+      }
+      case 'ajustar-datas': dialogoAjuste(S.sub.cartao, S.comp); break;
+      case 'novo-cartao': dialogoCartao(null); break;
+      case 'editar-cartao': dialogoCartao(S.idx.cartoes[id]); break;
+      case 'reativar-cartao': alterarAtivo('cartoes', id, true); break;
+      case 'nova-pessoa': dialogoPessoa(null); break;
+      case 'editar-pessoa': dialogoPessoa(S.idx.pessoas[id]); break;
+      case 'reativar-pessoa': alterarAtivo('pessoas', id, true); break;
+      case 'pedir-confirmacao': abrirConfirmacao(alvo); break;
+      case 'cancelar-confirmacao': cancelarConfirmacao(alvo); break;
+      case 'confirmar': confirmar(alvo); break;
+      case 'fechar-dialogo': fecharDialogo(); break;
+      case 'csv': baixarArquivo('faturas_' + S.comp + '.csv', N.gerarCSV(S.dados, S.itens, S.comp), 'text/csv;charset=utf-8'); break;
+      case 'sair': sair(); break;
+      case 'criar-senha': dialogoSenha(); break;
+      case 'esquecer-aparelho': esquecerLembrado(); render(); dica('Este aparelho foi esquecido. Na próxima vez, a senha será pedida.'); break;
+      case 'entrar-de-novo': aposSessaoEncerrada(); break;
+      case 'recarregar-config': carregarConfig(); break;
+      case 'copiar-resumo': copiarResumo(); break;
+      case 'fechar-copia': $('#copia-manual').hidden = true; break;
+      case 'fechar-aviso': S.avisos.splice(Number(alvo.getAttribute('data-i')), 1); renderAvisos(); break;
+      case 'mostrar-mais': S.limite += 100; render(); break;
+      case 'tentar-gravar': gravar(); break;
+      case 'tentar-de-novo': (S.repetir || carregarConfig)(); break;
+    }
+  });
+
+  // O iPhone retoma o app da tela de início sem recarregar a página. No atalho "Lançar", voltar depois de
+  // um tempo fora (30 s) reabre o formulário em cima do mês; senão o toque no ícone mostraria a última tela.
+  var escondidoEm = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { escondidoEm = Date.now(); return; }
+    var longe = escondidoEm && Date.now() - escondidoEm >= 30000;
+    escondidoEm = 0;
+    if (!longe || S.inicio !== 'lancar' || S.tg || S.fase !== 'app' || !$('#dialogo').hidden) return;
+    S.aba = 'mes'; S.sub = null;
+    render();
+    dialogoCompra(null, null);
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      if (!$('#copia-manual').hidden) { $('#copia-manual').hidden = true; return; }
+      if (!$('#dialogo').hidden) { fecharDialogo(); return; }
+    }
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.matches && ev.target.matches('[role="button"][data-acao]:not(button)')) {
+      ev.preventDefault();
+      ev.target.click();
+    }
+  });
+
+  // Fechar a aba com alteração ainda não confirmada: o navegador pergunta antes (a alteração só existe
+  // na memória da aba).
+  window.addEventListener('beforeunload', function (ev) {
+    if (S.fase === 'app' && todasPendentes().length) { ev.preventDefault(); ev.returnValue = ''; }
+  });
+
+  iniciar();
+})();
+</script>
+</body>
+</html>
